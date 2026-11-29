@@ -22,7 +22,7 @@ export const posts = [
       'What the word exotic actually means, which Miami rentals pass the four tests, and the borderline cases people argue about.',
     published: '2026-11-29',
     updated: '2026-11-29',
-    hero: '/cars/lamborghini-huracan-sto-rental-miami-front-quarter.jpg',
+    hero: '/cars/ferrari-sf90-rental-miami-arrival.jpg',
     cluster: 'Exotic cars',
     readingMinutes: 8,
     relatedCars: [
