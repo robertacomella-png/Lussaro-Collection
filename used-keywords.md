@@ -12,6 +12,7 @@ This is what stops the site competing with itself — the failure mode where two
 
 | Primary keyword | Used on | Date | Cluster |
 |---|---|---|---|
+| what is an exotic car | [/blog/what-is-an-exotic-car-miami-rental](../luxe-drive-flow/src/pages/blog/what-is-an-exotic-car-miami-rental.astro) | 2026-11-29 | Exotic cars |
 | things to do on new years eve miami | [/blog/things-to-do-on-new-years-eve-miami](../luxe-drive-flow/src/pages/blog/things-to-do-on-new-years-eve-miami.astro) | 2026-11-28 | New Year's Eve |
 | exotic car rental downtown miami | [/exotic-car-rental-downtown-miami](../luxe-drive-flow/src/pages/exotic-car-rental-downtown-miami.astro) | 2026-11-27 | Downtown |
 | convertible car rental miami | [/convertible-car-rental-miami](../luxe-drive-flow/src/pages/convertible-car-rental-miami.astro) | 2026-11-27 | Convertible |
@@ -29,6 +30,22 @@ This is what stops the site competing with itself — the failure mode where two
 ---
 
 ## Detail
+
+### what is an exotic car
+**Post:** `/blog/what-is-an-exotic-car-miami-rental`
+**Date:** November 29, 2026
+
+**Secondaries used:**
+- what makes a car exotic *(30/mo, KD 5, saved data)*
+- where to rent exotic cars *(90/mo, KD 17, saved data)*
+- where can i rent exotic cars *(90/mo, KD 20, saved data)*
+- exotic car vs supercar *(no volume data; the categories section covers it)*
+
+**Why this primary:** informational definition, 170/mo, KD 11. SE Ranking US, saved data pulled Nov 25-26, 2026. The connector was down on Nov 29, so the metrics were not re-pulled. No page targeted the definition. `/exotic-car-rental-miami` keeps the commercial head term. The post maps the four tests onto cars we actually rent, including the borderline cases, and states the rate, deposit, miles, age and delivery from the data files.
+
+**Do not reuse.** Close variants that return the same SERP — "what makes a car exotic" and "exotic car vs supercar" — stay with this post as secondaries. They are not a second primary.
+
+---
 
 ### exotic car rental downtown miami
 **Page:** `/exotic-car-rental-downtown-miami`

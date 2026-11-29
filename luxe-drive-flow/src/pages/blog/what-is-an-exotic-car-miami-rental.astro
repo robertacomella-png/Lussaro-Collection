@@ -1,0 +1,605 @@
+---
+// What is an exotic car. Informational guide on template.astro.
+// Day rates, the 3-day rate, deposits, miles, age and the Miami and Fort
+// Lauderdale delivery fees render from fleet.js, cars.js and rental-terms.js.
+// Downtown and Edgewater delivery renders from neighborhood-content.js.
+// The draft copy is the body. The Ferrari SF90 keeps its own longer-stay
+// ladder, so the 5-day and 7-day lines name that exception from cars.js.
+
+// KEYWORD CLUSTER — must match the entry in /used-keywords.md
+//   PRIMARY:    what is an exotic car
+//   SECONDARY:  what makes a car exotic,
+//               where to rent exotic cars,
+//               where can i rent exotic cars,
+//               exotic car vs supercar
+//   Commercial "exotic car rental miami" stays on /exotic-car-rental-miami.
+
+import Layout from '@/layouts/Layout.astro';
+import Nav from '@/components/site/Nav.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import StickyMobileCta from '@/components/site/StickyMobileCta.astro';
+import RelatedPosts from '@/components/blog/RelatedPosts.astro';
+import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
+import { cars } from '@/data/cars';
+import { carLabel } from '@/data/fleet';
+import { reviews } from '@/data/reviews';
+import { business, telHref, whatsappWith, addressLine, hoursSummary, contactEmail } from '@/data/business';
+import { rentalTerms, rateForDays } from '@/data/rental-terms';
+import { downtownDeliveryEachWay } from '@/data/neighborhood-content';
+
+const bySlug = (s) => cars.find((c) => c.slug === s);
+const sf90 = bySlug('sf90');
+const sto = bySlug('huracan-sto');
+const spyder = bySlug('huracan-evo-spyder');
+const evo = bySlug('huracan-evo');
+const porsche = bySlug('porsche-911-turbo-s');
+const urus = bySlug('lamborghini-urus');
+const cullinan = bySlug('rolls-royce-cullinan');
+const g63 = bySlug('mercedes-amg-g63');
+const gls = bySlug('mercedes-maybach-gls-600');
+const maybachS = bySlug('mercedes-maybach-s580');
+
+const { deposit, mileage, minimumAge, delivery } = rentalTerms;
+const perDay = mileage.includedPerDay;
+const miami = delivery.find((d) => d.area === 'Miami');
+const fll = delivery.find((d) => d.area === 'Fort Lauderdale');
+const downtown = downtownDeliveryEachWay;
+const days3 = sto.discountTiers[0].days;
+const fiveTier = rentalTerms.discountTiers.find((t) => t.days === 5);
+const sevenTier = rentalTerms.discountTiers.find((t) => t.days === 7);
+const atDays = (c, days) => rateForDays(c.price, days, c.discountTiers);
+const sf90Five = atDays(sf90, fiveTier.days);
+const sf90Seven = atDays(sf90, sevenTier.days);
+const evoUnderHalf = evo.price * 2 < sf90.price;
+
+const usd = (n) => {
+  const cents = Math.round(Number(n) * 100);
+  const hasCents = cents % 100 !== 0;
+  return (cents / 100).toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+};
+const fullLabel = (c) => {
+  const shown = carLabel(c);
+  if (shown.startsWith(c.make) || shown.startsWith('Mercedes-')) return shown;
+  return `${c.make} ${shown}`;
+};
+
+const rows = [
+  { car: sf90, category: 'Supercar, plug-in hybrid' },
+  { car: sto, category: 'Supercar, track-bred, street-only' },
+  { car: spyder, category: 'Exotic sports car, open top' },
+  { car: evo, category: 'Exotic sports car' },
+  { car: porsche, category: 'Borderline: supercar pace, everyday car' },
+  { car: urus, category: 'Borderline: exotic badge, SUV body' },
+  { car: cullinan, category: 'Extreme luxury' },
+];
+
+const deliveryLine = `Delivery is ${miami.display} each way in Miami, including MIA, the Port of Miami, Brickell and South Beach. Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale, including FLL, is ${fll.display} each way.`;
+
+const SITE = 'https://www.lussarocollection.com';
+const SLUG = 'what-is-an-exotic-car-miami-rental';
+const PATH = `/blog/${SLUG}`;
+const PAGE_URL = `${SITE}${PATH}`;
+
+const HERO_KEY = '/cars/lamborghini-huracan-sto-rental-miami-front-quarter.jpg';
+const heroSrc = `/blog/${SLUG}-hero-760.webp`;
+const heroSrcSet = [560, 760, 800, 1120, 1200, 1560].map((w) => `/blog/${SLUG}-hero-${w}.webp ${w}w`).join(', ');
+const heroAlt = 'Lamborghini Huracán STO rental in matte black with red trim, STO livery and a fixed rear wing, parked on pavers beside the water between two palm trees';
+
+const fig = (name, alt, height) => ({
+  src: `/blog/${SLUG}-${name}-1000.webp`,
+  srcSet: `/blog/${SLUG}-${name}-700.webp 700w, /blog/${SLUG}-${name}-1000.webp 1000w`,
+  width: 1000,
+  height,
+  alt,
+});
+const stoSide = fig(
+  'sto-side',
+  'Matte black Lamborghini Huracán STO rental in side profile showing the roof scoop, rear wing, red side skirts and STO door graphic, water behind',
+  747,
+);
+const sf90Photo = fig(
+  'sf90',
+  'Side profile of the white Ferrari SF90 rental on a concrete deck with downtown towers and clouds behind',
+  666,
+);
+const evoPhoto = fig(
+  'evo',
+  'Purple Lamborghini Huracán EVO rental on an open deck below downtown Miami high-rises',
+  667,
+);
+const porschePhoto = fig(
+  '911',
+  'Side profile of the white Porsche 911 Turbo S Cabriolet rental, roof down, showing the rear wing, yellow brake calipers and red cabin',
+  667,
+);
+const urusPhoto = fig(
+  'urus',
+  'Rear view of the purple Lamborghini Urus rental on a cobblestone street lined with palm trees',
+  1000,
+);
+const cullinanPhoto = fig(
+  'cullinan',
+  'Black Rolls-Royce Cullinan rental in side profile with the downtown Miami skyline at sunset',
+  667,
+);
+
+const OG_IMAGE = `${SITE}/og/${SLUG}.jpg`;
+
+const PUBLISHED_ISO = '2026-11-29';
+const UPDATED_ISO = '2026-11-29';
+const published = 'November 29, 2026';
+const updated = 'November 29, 2026';
+const readingMinutes = 8;
+
+// The draft title was 62 characters. verify.py requires 50–60 and counts the
+// rendered <title>, so "and" became a comma. No apostrophe, so nothing becomes &#39;.
+const TITLE = 'What Is an Exotic Car? Definition, Miami Examples | Lussaro';
+const DESCRIPTION = `What is an exotic car? Rare, fast, distinctive and expensive. See which Miami rentals qualify, from the Huracán STO at ${usd(sto.price)}/day to the Ferrari SF90.`;
+const waMessage = 'Hi, I read your guide on what an exotic car is and want the Huracán STO.';
+const wa = whatsappWith(waMessage, { car: sto.name, page: PATH });
+
+const testimonial = reviews.find((r) => r.name === 'demarcus king');
+
+const toc = [
+  { id: 'definition', label: 'The definition' },
+  { id: 'four-tests', label: 'The four tests' },
+  { id: 'categories', label: 'Exotic vs supercar vs hypercar' },
+  { id: 'which-qualify', label: 'Which Miami rentals qualify' },
+  { id: 'borderline', label: 'Borderline cases' },
+  { id: 'renting', label: 'Renting one in Miami' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const faqs = [
+  {
+    q: 'Is a Porsche 911 an exotic car?',
+    a: `It depends on the model and the test. The ${fullLabel(porsche)} has supercar performance, with ${porsche.power} hp and 0 to 60 in ${porsche.zeroToSixty}, but the 911 shape is common enough that many people file it as a high-performance sports car rather than an exotic.`,
+  },
+  {
+    q: 'Is a Lamborghini Urus an exotic car?',
+    a: `By badge and power, many people say yes: it makes ${urus.power} hp and reaches 60 in ${urus.zeroToSixty}. By body style, it is an SUV. We treat it as the practical exotic, from ${usd(urus.price)} a day.`,
+  },
+  {
+    q: 'What is the difference between an exotic car and a supercar?',
+    a: `Exotic is the broader term for rare, distinctive, expensive cars. A supercar is a flagship-level performance exotic, such as the ${fullLabel(sf90)} or the ${fullLabel(sto)}. Every supercar is an exotic, but not every exotic is a supercar.`,
+  },
+  {
+    q: 'How much does it cost to rent an exotic car in Miami?',
+    a: `With us, from ${usd(urus.price)} a day for the ${fullLabel(urus)}, ${usd(evo.price)} a day for the ${fullLabel(evo)}, ${usd(sto.price)} a day for the ${fullLabel(sto)} and ${usd(sf90.price)} a day for the ${fullLabel(sf90)}, with lower daily rates at ${days3}, ${fiveTier.days} and ${sevenTier.days}+ days. A refundable deposit of ${deposit.display} applies, or ${sto.deposit.display} for the ${fullLabel(sto)}.`,
+  },
+  {
+    q: 'Which exotic car is best for a first rental?',
+    a: `For most people, the ${fullLabel(evo)} at ${usd(evo.price)} a day: a ${evo.power} hp V10 and 0 to 60 in ${evo.zeroToSixty}${evoUnderHalf ? `, for less than half the ${fullLabel(sf90)} rate` : ''}. Choose the ${fullLabel(sto)}, ${usd(sto.price)} a day, if you want the roof scoop and fixed wing.`,
+  },
+];
+
+const authorSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE}/about#robert`,
+  name: 'Robert Comella',
+  jobTitle: 'Founder',
+  url: `${SITE}/about`,
+  worksFor: { '@type': 'Organization', name: business.brandName, url: `${SITE}/` },
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'What Is an Exotic Car?',
+  description: DESCRIPTION,
+  image: OG_IMAGE,
+  datePublished: PUBLISHED_ISO,
+  dateModified: UPDATED_ISO,
+  author: { '@id': `${SITE}/about#robert` },
+  publisher: {
+    '@type': 'Organization',
+    name: business.brandName,
+    logo: { '@type': 'ImageObject', url: `${SITE}/favicon.png` },
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLine)}`;
+const linkClass = 'text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]';
+const headerLink = 'text-white underline decoration-white/40 underline-offset-2 hover:decoration-white';
+---
+<Layout
+  title={TITLE}
+  description={DESCRIPTION}
+  image={OG_IMAGE}
+  type="article"
+  breadcrumbName="What is an exotic car"
+  schema={[articleSchema, authorSchema, faqSchema]}
+>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:text-black focus:px-5 focus:py-3 focus:rounded-full focus:font-semibold focus:ring-2 focus:ring-[#ff1516]"
+  >
+    Skip to content
+  </a>
+
+  <Nav />
+
+  <main id="main" tabindex="-1">
+    <header class="bg-[#0a0a0a] pt-28 md:pt-32 pb-12 md:pb-16">
+      <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+        <nav aria-label="Breadcrumb" class="mb-7">
+          <ol class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs text-white/50">
+            <li><a href="/" class="hover:text-white transition">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/blog" class="hover:text-white transition">Rental Guides</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-white/70">What is an exotic car</li>
+          </ol>
+        </nav>
+
+        <div class="lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-12 xl:gap-16">
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-1">
+            <p class="text-[#ff1516] tracking-[0.3em] uppercase text-xs mb-4">Guide</p>
+            <h1 class="font-display text-3xl md:text-[2.75rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
+              What Is an Exotic Car?
+            </h1>
+            <p class="text-white/65 text-base md:text-lg leading-relaxed mt-5">
+              A working definition, the four tests, and which cars in the Miami fleet pass them.
+            </p>
+            <nav aria-label="Related pages" class="mt-4 text-sm leading-relaxed">
+              <a href="/pricing" class={headerLink}>Pricing</a>
+              <span aria-hidden="true" class="text-white/35"> · </span>
+              <a href="/fleet" class={headerLink}>Fleet</a>
+              <span aria-hidden="true" class="text-white/35"> · </span>
+              <a href="/exotic-car-rental-fort-lauderdale" class={headerLink}>Fort Lauderdale</a>
+              <span aria-hidden="true" class="text-white/35"> · </span>
+              <a href="/blog/how-old-do-you-have-to-be-to-rent-an-exotic-car-in-miami" class={headerLink}>Rental age</a>
+            </nav>
+          </div>
+
+          <figure class="mt-8 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+            <img
+              src={heroSrc}
+              srcset={heroSrcSet}
+              sizes="(min-width: 1024px) 520px, 100vw"
+              width="760"
+              height="507"
+              alt={heroAlt}
+              fetchpriority="high"
+              decoding="async"
+              class="w-full h-auto rounded-2xl"
+            />
+            <figcaption class="text-white/50 text-xs mt-3 text-center lg:text-left">
+              {fullLabel(sto)}, from {usd(sto.price)} a day. The form below opens on this car.
+            </figcaption>
+          </figure>
+
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-2 lg:self-end">
+            <div class="mt-8 lg:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-white/60">
+              <span>By <a href="/about" class="text-white underline decoration-white/30 hover:decoration-white">Robert Comella</a>, founder</span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span><time datetime={PUBLISHED_ISO}>{published}</time> <span aria-hidden="true">·</span> Updated <time datetime={UPDATED_ISO}>{updated}</time></span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span>{readingMinutes} min read</span>
+            </div>
+
+            <div id="booking">
+              <BlogBookingCta car={sto.name} source={PAGE_URL} whatsappHref={wa} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <article>
+      <div class="bg-white text-[#0a0a0a] py-12 md:py-16">
+        <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+          <div class="not-prose mb-10 md:mb-14 rounded-2xl border border-[#e00e10]/20 bg-[#fff7f7] p-6 md:p-8 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] text-[#e00e10] font-semibold mb-3">Short answer</p>
+            <p class="text-lg leading-relaxed mb-4">
+              In Miami, exotic gets applied to everything from mangoes to a leased crossover with red brake calipers. The real definition is stricter.
+            </p>
+            <p class="text-lg md:text-xl leading-relaxed">
+              <strong>
+                An exotic car is a rare, high-performance car with distinctive design and a high price, usually from a maker such as Lamborghini, Ferrari or McLaren. There is no official definition, but rarity, performance, design and price are the four tests most people use. In our Miami fleet, the clearest example to rent is the <a href="/cars/huracan-sto" class={linkClass}>{fullLabel(sto)}</a>, from {usd(sto.price)} a day ({usd(sto.threeDayDeal)} a day at {days3}+ days).
+              </strong>
+            </p>
+            <ul class="mt-5 space-y-2 text-base">
+              <li><strong>The textbook exotic:</strong> {fullLabel(sto)}, {usd(sto.price)} a day. Track-bred, street-only.</li>
+              <li><strong>The value pick:</strong> {fullLabel(evo)}, {usd(evo.price)} a day.</li>
+              <li><strong>The flagship:</strong> {fullLabel(sf90)}, {usd(sf90.price)} a day.</li>
+            </ul>
+            <p class="text-sm mt-6 leading-relaxed">
+              <span class="font-semibold">Jump to:</span>{' '}
+              <a href="#definition" class={linkClass}>The definition</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#four-tests" class={linkClass}>The four tests</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#categories" class={linkClass}>Exotic vs supercar vs hypercar</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#which-qualify" class={linkClass}>Which Miami rentals qualify</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#borderline" class={linkClass}>Borderline cases</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#renting" class={linkClass}>Renting one in Miami</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#faq" class={linkClass}>FAQ</a>
+            </p>
+          </div>
+
+          <div class="lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            <aside class="mb-10 lg:mb-0">
+              <nav aria-label="Table of contents" class="not-prose lg:sticky lg:top-28 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+                <h2 class="font-display text-base font-bold mb-3">On this page</h2>
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-2.5 text-sm">
+                  {toc.map((t, i) => (
+                    <li>
+                      <a href={`#${t.id}`} class="text-[#e00e10] hover:underline">
+                        <span class="text-black/60 tabular-nums mr-1">{i + 1}.</span>{t.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+
+            <div class="prose prose-neutral max-w-none prose-headings:font-display prose-headings:scroll-mt-28 prose-a:text-[#e00e10] prose-a:underline prose-a:decoration-[#e00e10]/40 prose-a:underline-offset-2 hover:prose-a:decoration-[#e00e10] prose-table:text-sm prose-h2:mt-12 prose-h2:pt-8 prose-h2:border-t prose-h2:border-black/10 first:prose-h2:mt-0 first:prose-h2:pt-0 first:prose-h2:border-0">
+
+        <h2 id="definition">The definition</h2>
+
+        <p>
+          Nobody owns the word exotic. Manufacturers do not certify it, and no insurer or regulator draws a hard line around it. That is why the term gets stretched.
+        </p>
+        <p>
+          The working definition most of the car world uses comes from collector-car insurer <a href="https://www.hagertyagent.com/resources/hagerty-insights/exotics-and-supercars" target="_blank" rel="noopener noreferrer">Hagerty</a>: exotics are rare or limited-production cars with distinctive styling, built for high performance or luxury. Put more bluntly, they look different, go very fast and cost a lot.
+        </p>
+        <p>
+          What that rules out matters as much as what it includes. A fast sedan is not automatically exotic. Neither is an expensive SUV, or a car that is simply loud. An exotic usually clears several bars at once.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={stoSide.src} srcset={stoSide.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={stoSide.width} height={stoSide.height} alt={stoSide.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The roof scoop and fixed wing are the {fullLabel(sto)}, not a body kit. Ours is street-only.</figcaption>
+        </figure>
+
+        <h2 id="four-tests">The four tests</h2>
+
+        <p>When you are deciding whether a car counts, run it through four questions.</p>
+        <ol>
+          <li><strong>Is it rare?</strong> You should not see three of them at the same light. Low production numbers and a high entry price keep exotics scarce.</li>
+          <li><strong>Does the design stop people?</strong> Mid-mounted engines, low rooflines, scissor or butterfly doors, wings and scoops. An exotic is recognizable from across the street.</li>
+          <li><strong>Is the performance extreme?</strong> Acceleration and power well beyond a fast luxury sedan. The {fullLabel(sf90)} reaches 60 mph in {sf90.zeroToSixty}. The {fullLabel(sto)} does it in {sto.zeroToSixty}.</li>
+          <li><strong>Is the price out of reach for most buyers?</strong> Exotics sit well above mainstream luxury cars.</li>
+        </ol>
+        <p>
+          A car that passes all four is an exotic by anyone's standard. A car that passes two or three is where the arguments start, and we cover those below.
+        </p>
+
+        <h2 id="categories">Exotic vs supercar vs hypercar</h2>
+
+        <p>
+          These words get used interchangeably, but they nest inside each other. Every hypercar is a supercar, and every supercar is an exotic. The reverse is not true.
+        </p>
+        <ul>
+          <li><strong>Exotic sports car:</strong> often a maker's entry point to its range. Fast, rare and striking, without being the flagship.</li>
+          <li><strong>Supercar:</strong> a flagship-level performance car from an exotic maker.</li>
+          <li><strong>Hypercar:</strong> the rarest and quickest of the supercars, usually built in very small numbers.</li>
+          <li><strong>Extreme luxury:</strong> Hagerty also groups ultra-luxury cars built for comfort and presence rather than lap times under the exotic heading.</li>
+        </ul>
+
+        <h2 id="which-qualify">Which Miami rentals qualify</h2>
+
+        <p>
+          Here is how our fleet sorts. The daily rate and the {days3}-day rate are the same figures as on our pricing page, linked above.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Car</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Category</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Power</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">0-60 mph</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">1–{days3 - 1} days</th>
+                <th scope="col" class="py-2 font-semibold">{days3}+ days</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3 whitespace-nowrap">{fullLabel(row.car)}</td>
+                  <td class="py-2 pr-3">{row.category}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{row.car.power} hp</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{row.car.zeroToSixty}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.car.price)}/day</td>
+                  <td class="py-2 whitespace-nowrap">{usd(row.car.threeDayDeal)}/day</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Longer rentals step down again: {fiveTier.pct}% off at {fiveTier.days}+ days and {sevenTier.pct}% off at {sevenTier.days}+ days. The {fullLabel(sf90)} keeps its own ladder, {sf90Five.pct}% at {fiveTier.days}+ days ({usd(sf90Five.perDay)} a day) and {sf90Seven.pct}% at {sevenTier.days}+ days ({usd(sf90Seven.perDay)} a day).
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={sf90Photo.src} srcset={sf90Photo.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={sf90Photo.width} height={sf90Photo.height} alt={sf90Photo.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">{fullLabel(sf90)}, {sf90.power} hp, {sf90.zeroToSixty} to 60. It clears every test.</figcaption>
+        </figure>
+
+        <h3>Supercars</h3>
+        <p>
+          The <a href="/cars/sf90">{fullLabel(sf90)}</a> makes {sf90.power} hp from a twin-turbo V8 and three electric motors, and gets to 60 in {sf90.zeroToSixty}. It passes every test with room to spare.
+        </p>
+        <p>
+          The <a href="/cars/huracan-sto">{fullLabel(sto)}</a> is the purest example of the four tests in one car. It is rear-wheel drive with a {sto.power} hp naturally aspirated V10, and its roof scoop and fixed rear wing come from <a href="https://www.lamborghini.com/en-en/history/huracan-sto" target="_blank" rel="noopener noreferrer">Lamborghini's Super Trofeo series</a>. It is track-bred, but our STO is street-only, and the deposit is {sto.deposit.display} rather than the {deposit.display} on the rest of the fleet.
+        </p>
+
+        <h3>Exotic sports cars</h3>
+        <p>
+          The <a href="/cars/huracan-evo">{fullLabel(evo)}</a> and the {fullLabel(spyder)} share a {evo.power} hp V10 and the same unmistakable shape. The Spyder is the open car, at {usd(spyder.price)} a day, and reaches 60 in {spyder.zeroToSixty}. If the STO is the car you would frame, the EVO is the one you would drive to dinner.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={evoPhoto.src} srcset={evoPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={evoPhoto.width} height={evoPhoto.height} alt={evoPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The first-rental pick: the {fullLabel(evo)}, {evo.power} hp, {evo.zeroToSixty} to 60, at {usd(evo.price)} a day.</figcaption>
+        </figure>
+
+        <p>
+          Our opinion: for a first exotic rental, most people are better served by the {fullLabel(evo)} at {usd(evo.price)} a day than the {fullLabel(sf90)} at {usd(sf90.price)}. You get the V10 sound, the low Lamborghini silhouette and 0 to 60 in {evo.zeroToSixty}{evoUnderHalf ? `, for less than half the ${fullLabel(sf90)} daily rate` : ''}. If you want the STO's wing and scoop specifically, our <a href="/blog/lamborghini-huracan-sto-vs-evo-rental-miami">STO vs EVO comparison</a> lays out the trade.
+        </p>
+
+        <h2 id="borderline">Borderline cases</h2>
+
+        <p>
+          These are the cars people argue about, and the honest answer depends on which test you weigh most.
+        </p>
+        <p>
+          <strong>{fullLabel(porsche)}.</strong> On performance it is a supercar: {porsche.power} hp, all-wheel drive, 0 to 60 in {porsche.zeroToSixty}. On rarity and design, it is a 911, a shape you see every week. Call it a supercar you can live with. Details are on our <a href="/porsche-911-turbo-s-rental-miami">911 Turbo S rental page</a>.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={porschePhoto.src} srcset={porschePhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={porschePhoto.width} height={porschePhoto.height} alt={porschePhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">{porsche.power} hp and {porsche.zeroToSixty} to 60, in a shape you already know.</figcaption>
+        </figure>
+
+        <p>
+          <strong>{fullLabel(urus)}.</strong> It wears the badge and has {urus.power} hp, but it is an SUV with a usable back seat and cargo space. Many people count it as an exotic because of who built it. We would call it the exotic for people who also need to carry luggage. See the <a href="/cars/lamborghini-urus">Urus rental page</a>, from {usd(urus.price)} a day.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={urusPhoto.src} srcset={urusPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={urusPhoto.width} height={urusPhoto.height} alt={urusPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The badge is Lamborghini. The body is an SUV, from {usd(urus.price)} a day.</figcaption>
+        </figure>
+
+        <p>
+          <strong>{fullLabel(cullinan)}.</strong> It fails the performance test on purpose, at {cullinan.zeroToSixty} to 60, and passes the rest easily. Hagerty's extreme-luxury category exists for cars like this one. If you are searching exotic because you want an arrival rather than acceleration, the <a href="/cars/rolls-royce-cullinan">Cullinan</a> may be the better answer.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={cullinanPhoto.src} srcset={cullinanPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={cullinanPhoto.width} height={cullinanPhoto.height} alt={cullinanPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">Built for the arrival, not the lap. {cullinan.zeroToSixty} to 60, {usd(cullinan.price)} a day.</figcaption>
+        </figure>
+
+        <p>
+          Our Mercedes-Benz models, including the {fullLabel(g63)}, the {fullLabel(gls)} and the {fullLabel(maybachS)}, are luxury cars rather than exotics. They are on the fleet page, linked above, if comfort matters more than the label.
+        </p>
+
+        <h2 id="renting">Renting one in Miami</h2>
+
+        <p>Knowing what an exotic is helps you choose one. Here is what renting one with us involves.</p>
+        <ul>
+          <li><strong>Rates:</strong> from {usd(urus.price)} a day for the {fullLabel(urus)} to {usd(sf90.price)} a day for the {fullLabel(sf90)}, before delivery, fuel, tolls and fines.</li>
+          <li><strong>Deposit:</strong> a refundable {deposit.display} on every car except the {fullLabel(sto)} at {sto.deposit.display}. {deposit.note}</li>
+          <li><strong>Mileage:</strong> {perDay} miles per day, pooled across the rental. A {days3}-day rental is {perDay * days3} miles to use however you like. Beyond that, it is {usd(mileage.overagePerMile)} per additional mile.</li>
+          <li><strong>Age:</strong> our published minimum age is {minimumAge}. The {fullLabel(sto)} is the exception: drivers {sto.minimumAge} and over. The age guide is linked above.</li>
+          <li><strong>Delivery:</strong> {miami.display} each way in Miami, including MIA, the Port of Miami, Brickell and South Beach. Downtown Miami and Edgewater are {downtown.display} each way. Fort Lauderdale, including FLL, is {fll.display} each way. The Fort Lauderdale page is linked above.</li>
+          <li><strong>Returns:</strong> return the car to our location, or we pick it up for a fee agreed in your quote.</li>
+          <li><strong>Hours:</strong> {hoursSummary}. Questions go to {contactEmail}.</li>
+        </ul>
+
+        <figure class="not-prose my-10 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+          <blockquote class="text-[#0a0a0a]/80 leading-relaxed">
+            <p>“{testimonial.text}”</p>
+          </blockquote>
+          <figcaption class="mt-4 text-sm text-[#0a0a0a]/60">
+            <span class="text-[#e00e10]" aria-hidden="true">★★★★★</span>
+            <span class="font-semibold text-[#0a0a0a]"> {testimonial.name}</span> — Google review
+          </figcaption>
+        </figure>
+
+        <h2 id="faq">FAQ</h2>
+
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+
+        <p>
+          Tell us the dates and the car. If a first exotic rental is the brief, we will say when the {fullLabel(evo)} is the one we would hand you.
+        </p>
+
+        <RelatedPosts currentSlug={SLUG} limit={1} />
+
+        <aside class="not-prose mt-12 rounded-2xl border border-black/10 bg-[#fafafa] p-6 flex flex-col sm:flex-row gap-5">
+          <img src="/favicon-96.png" width="64" height="64" alt="" aria-hidden="true"
+               loading="lazy" decoding="async"
+               class="w-16 h-16 rounded-full shrink-0 object-cover ring-1 ring-black/10" />
+          <div>
+            <p class="font-display font-bold text-lg">Robert Comella</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-1">Founder, {business.brandName}</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-3 leading-relaxed">
+              Robert founded Lussaro Collection in Miami and runs it hands-on — he answers the phone,
+              screens the renters and hands over the keys himself. The fleet started with a single
+              Mercedes-Maybach GLS 600 bought with his own savings. Every price, deposit and fee
+              quoted here is one he sets and honors personally.
+            </p>
+          </div>
+        </aside>
+
+        <aside class="not-prose mt-8 rounded-2xl border border-black/10 p-6">
+          <h2 class="font-display text-lg font-bold">Lussaro Collection</h2>
+          <dl class="mt-4 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt class="font-semibold">Address</dt>
+              <dd class="text-[#0a0a0a]/70">{addressLine}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Hours</dt>
+              <dd class="text-[#0a0a0a]/70">{hoursSummary}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Phone</dt>
+              <dd><a href={telHref} data-cta="blog_nap" class="text-[#e00e10] hover:underline">{business.phoneDisplay}</a></dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Delivery area</dt>
+              <dd class="text-[#0a0a0a]/70">{deliveryLine}</dd>
+            </div>
+          </dl>
+          <p class="mt-5">
+            <a href={mapLink} target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 min-h-[48px] text-sm text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]">
+              Open {addressLine} in Google Maps
+            </a>
+          </p>
+        </aside>
+
+        <p class="not-prose mt-10 text-center">
+          <a href="#main" class="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm text-[#0a0a0a]/60 hover:text-[#e00e10] transition">
+            <span aria-hidden="true">↑</span> Back to top
+          </a>
+        </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <CtaBand
+    title={'An exotic car, with the rate in writing. <span class="text-[#ff1516]">Send the dates</span>'}
+    subtitle={`Delivery is ${miami.display} each way in Miami. Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale, including FLL, is ${fll.display} each way.`}
+    message={waMessage}
+    car={sto.name}
+    quoteHref="#booking"
+    quoteLabel="Check dates"
+  />
+  <StickyMobileCta message={waMessage} car={sto.name} />
+</Layout>

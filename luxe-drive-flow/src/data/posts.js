@@ -16,6 +16,26 @@
 
 export const posts = [
   {
+    slug: 'what-is-an-exotic-car-miami-rental',
+    title: 'What Is an Exotic Car?',
+    excerpt:
+      'What the word exotic actually means, which Miami rentals pass the four tests, and the borderline cases people argue about.',
+    published: '2026-11-29',
+    updated: '2026-11-29',
+    hero: '/cars/lamborghini-huracan-sto-rental-miami-front-quarter.jpg',
+    cluster: 'Exotic cars',
+    readingMinutes: 8,
+    relatedCars: [
+      'huracan-sto',
+      'huracan-evo',
+      'huracan-evo-spyder',
+      'sf90',
+      'porsche-911-turbo-s',
+      'lamborghini-urus',
+      'rolls-royce-cullinan',
+    ],
+  },
+  {
     slug: 'things-to-do-on-new-years-eve-miami',
     title: "Things to Do on New Year's Eve in Miami",
     excerpt:
