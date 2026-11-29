@@ -85,10 +85,10 @@ const SLUG = 'what-is-an-exotic-car-miami-rental';
 const PATH = `/blog/${SLUG}`;
 const PAGE_URL = `${SITE}${PATH}`;
 
-const HERO_KEY = '/cars/lamborghini-huracan-sto-rental-miami-front-quarter.jpg';
+const HERO_KEY = '/cars/ferrari-sf90-rental-miami-arrival.jpg';
 const heroSrc = `/blog/${SLUG}-hero-760.webp`;
 const heroSrcSet = [560, 760, 800, 1120, 1200, 1560].map((w) => `/blog/${SLUG}-hero-${w}.webp ${w}w`).join(', ');
-const heroAlt = 'Lamborghini Huracán STO rental in matte black with red trim, STO livery and a fixed rear wing, parked on pavers beside the water between two palm trees';
+const heroAlt = 'White Ferrari SF90 with a black roof and a red front brake caliper, parked at the curb beside double yellow lines, in front of a glass building with black frames, a glass entrance, and trees on both sides';
 
 const fig = (name, alt, height) => ({
   src: `/blog/${SLUG}-${name}-1000.webp`,
@@ -282,7 +282,7 @@ const headerLink = 'text-white underline decoration-white/40 underline-offset-2 
               class="w-full h-auto rounded-2xl"
             />
             <figcaption class="text-white/50 text-xs mt-3 text-center lg:text-left">
-              {fullLabel(sto)}, from {usd(sto.price)} a day. The form below opens on this car.
+              {fullLabel(sf90)} at the curb. The form below opens on the {fullLabel(sto)}, from {usd(sto.price)} a day.
             </figcaption>
           </figure>
 
