@@ -23,7 +23,7 @@ import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
 import { cars } from '@/data/cars';
 import { carLabel } from '@/data/fleet';
 import { reviews } from '@/data/reviews';
-import { business, telHref, whatsappWith, addressLine, hoursSummary, contactEmail } from '@/data/business';
+import { business, telHref, whatsappWith, addressLine, hoursSummary } from '@/data/business';
 import { rentalTerms, rateForDays } from '@/data/rental-terms';
 import { downtownDeliveryEachWay } from '@/data/neighborhood-content';
 
@@ -78,7 +78,7 @@ const rows = [
   { car: cullinan, category: 'Extreme luxury' },
 ];
 
-const deliveryLine = `Delivery is ${miami.display} each way in Miami, including MIA, the Port of Miami, Brickell and South Beach. Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale, including FLL, is ${fll.display} each way.`;
+const deliveryLine = `Delivery is ${miami.display} each way in Miami, including Miami International, Brickell and South Beach. Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale is ${fll.display} each way.`;
 
 const SITE = 'https://www.lussarocollection.com';
 const SLUG = 'what-is-an-exotic-car-miami-rental';
@@ -487,7 +487,7 @@ const headerLink = 'text-white underline decoration-white/40 underline-offset-2 
         </figure>
 
         <p>
-          <strong>{fullLabel(cullinan)}.</strong> It fails the performance test on purpose, at {cullinan.zeroToSixty} to 60, and passes the rest easily. Hagerty's extreme-luxury category exists for cars like this one. If you are searching exotic because you want an arrival rather than acceleration, the <a href="/cars/rolls-royce-cullinan">Cullinan</a> may be the better answer.
+          <strong>{fullLabel(cullinan)}.</strong> It fails the performance test on purpose, at {cullinan.zeroToSixty} to 60, and passes the rest easily. Hagerty's extreme-luxury category exists for cars like this one. If you are searching exotic because you want an arrival rather than acceleration, the {fullLabel(cullinan)} may be the better answer.
         </p>
 
         <figure class="not-prose my-10">
@@ -507,9 +507,9 @@ const headerLink = 'text-white underline decoration-white/40 underline-offset-2 
           <li><strong>Deposit:</strong> a refundable {deposit.display} on every car except the {fullLabel(sto)} at {sto.deposit.display}. {deposit.note}</li>
           <li><strong>Mileage:</strong> {perDay} miles per day, pooled across the rental. A {days3}-day rental is {perDay * days3} miles to use however you like. Beyond that, it is {usd(mileage.overagePerMile)} per additional mile.</li>
           <li><strong>Age:</strong> our published minimum age is {minimumAge}. The {fullLabel(sto)} is the exception: drivers {sto.minimumAge} and over. The age guide is linked above.</li>
-          <li><strong>Delivery:</strong> {miami.display} each way in Miami, including MIA, the Port of Miami, Brickell and South Beach. Downtown Miami and Edgewater are {downtown.display} each way. Fort Lauderdale, including FLL, is {fll.display} each way. The Fort Lauderdale page is linked above.</li>
+          <li>{deliveryLine}</li>
           <li><strong>Returns:</strong> return the car to our location, or we pick it up for a fee agreed in your quote.</li>
-          <li><strong>Hours:</strong> {hoursSummary}. Questions go to {contactEmail}.</li>
+          <li><strong>Hours:</strong> {hoursSummary}.</li>
         </ul>
 
         <figure class="not-prose my-10 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
@@ -517,8 +517,7 @@ const headerLink = 'text-white underline decoration-white/40 underline-offset-2 
             <p>“{testimonial.text}”</p>
           </blockquote>
           <figcaption class="mt-4 text-sm text-[#0a0a0a]/60">
-            <span class="text-[#e00e10]" aria-hidden="true">★★★★★</span>
-            <span class="font-semibold text-[#0a0a0a]"> {testimonial.name}</span> — Google review
+            <span class="font-semibold text-[#0a0a0a]">{testimonial.name}</span> — Google review
           </figcaption>
         </figure>
 
@@ -595,7 +594,7 @@ const headerLink = 'text-white underline decoration-white/40 underline-offset-2 
 
   <CtaBand
     title={'An exotic car, with the rate in writing. <span class="text-[#ff1516]">Send the dates</span>'}
-    subtitle={`Delivery is ${miami.display} each way in Miami. Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale, including FLL, is ${fll.display} each way.`}
+    subtitle={deliveryLine}
     message={waMessage}
     car={sto.name}
     quoteHref="#booking"
