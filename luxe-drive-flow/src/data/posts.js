@@ -16,6 +16,18 @@
 
 export const posts = [
   {
+    slug: 'how-much-to-rent-a-rolls-royce-miami',
+    title: 'How Much to Rent a Rolls-Royce in Miami',
+    excerpt:
+      'What the Rolls-Royce Cullinan costs per day in Miami, how the rate drops on a longer booking, and when the Mercedes-Maybach GLS 600 is the better buy.',
+    published: '2026-11-30',
+    updated: '2026-11-30',
+    hero: '/cars/rolls-royce-cullinan-rental-miami-front-quarter.jpg',
+    cluster: 'Rolls-Royce',
+    readingMinutes: 8,
+    relatedCars: ['rolls-royce-cullinan', 'mercedes-maybach-gls-600'],
+  },
+  {
     slug: 'what-is-an-exotic-car-miami-rental',
     title: 'What Is an Exotic Car?',
     excerpt:

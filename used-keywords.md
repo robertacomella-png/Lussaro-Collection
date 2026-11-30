@@ -12,6 +12,7 @@ This is what stops the site competing with itself — the failure mode where two
 
 | Primary keyword | Used on | Date | Cluster |
 |---|---|---|---|
+| how much to rent a rolls royce | [/blog/how-much-to-rent-a-rolls-royce-miami](../luxe-drive-flow/src/pages/blog/how-much-to-rent-a-rolls-royce-miami.astro) | 2026-11-30 | Rolls-Royce |
 | what is an exotic car | [/blog/what-is-an-exotic-car-miami-rental](../luxe-drive-flow/src/pages/blog/what-is-an-exotic-car-miami-rental.astro) | 2026-11-29 | Exotic cars |
 | things to do on new years eve miami | [/blog/things-to-do-on-new-years-eve-miami](../luxe-drive-flow/src/pages/blog/things-to-do-on-new-years-eve-miami.astro) | 2026-11-28 | New Year's Eve |
 | exotic car rental downtown miami | [/exotic-car-rental-downtown-miami](../luxe-drive-flow/src/pages/exotic-car-rental-downtown-miami.astro) | 2026-11-27 | Downtown |
@@ -30,6 +31,23 @@ This is what stops the site competing with itself — the failure mode where two
 ---
 
 ## Detail
+
+### how much to rent a rolls royce
+**Post:** `/blog/how-much-to-rent-a-rolls-royce-miami`
+**Date:** November 30, 2026
+
+**Secondaries used:**
+- how much is it to rent a rolls royce for a day *(260/mo, Keyword Planner, low competition)*
+- rolls royce rental price *(260/mo, Keyword Planner, low competition)*
+- how much does it cost to rent a rolls royce *(260/mo, Keyword Planner, low competition)*
+- rolls royce cullinan rental price *(90/mo, Keyword Planner)*
+- rent a rolls royce for a day *(140/mo, Keyword Planner; the one-day answer, not a second primary)*
+
+**Why this primary:** informational cost query, 590/mo, Google Ads Keyword Planner (US, pulled 2026-11-30), ads competition low. SE Ranking was down that morning, so there is no KD for this term. No page targeted the cost angle. `/rolls-royce-rental-miami` keeps `rolls royce rental miami`. `/cars/rolls-royce-cullinan` keeps the commercial Cullinan term. The post prices the Cullinan ladder, four bookings with tax and Miami delivery, and says when the Mercedes-Maybach GLS 600 is the better buy.
+
+**Do not reuse.** Close variants that return the same SERP — the day-rate and "rental price" phrasings above — stay with this post as secondaries. They are not a second primary.
+
+---
 
 ### what is an exotic car
 **Post:** `/blog/what-is-an-exotic-car-miami-rental`
