@@ -1,0 +1,631 @@
+---
+// How much to rent a Rolls-Royce in Miami. Informational cost guide on
+// template.astro. Every rate, tax, delivery fee, deposit, mile and age
+// renders from fleet.js, cars.js, rental-terms.js and neighborhood-content.js.
+// The Cullinan hero sources are 1024px wide, so the 1120/1200/1560 hero
+// files are capped at 1024 and the srcset describes that real width once.
+
+// KEYWORD CLUSTER — must match the entry in /used-keywords.md
+//   PRIMARY:    how much to rent a rolls royce
+//   SECONDARY:  how much is it to rent a rolls royce for a day,
+//               rolls royce rental price,
+//               how much does it cost to rent a rolls royce,
+//               rolls royce cullinan rental price,
+//               rent a rolls royce for a day
+//   /rolls-royce-rental-miami keeps "rolls royce rental miami".
+//   /cars/rolls-royce-cullinan keeps "rolls royce cullinan rental".
+
+import Layout from '@/layouts/Layout.astro';
+import Nav from '@/components/site/Nav.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import StickyMobileCta from '@/components/site/StickyMobileCta.astro';
+import RelatedPosts from '@/components/blog/RelatedPosts.astro';
+import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
+import { altFor } from '@/data/image-alt';
+import { cars } from '@/data/cars';
+import { carLabel } from '@/data/fleet';
+import { reviews } from '@/data/reviews';
+import { business, telHref, whatsappWith, addressLine, hoursSummary } from '@/data/business';
+import { rentalTerms, rateForDays } from '@/data/rental-terms';
+import { downtownDeliveryEachWay } from '@/data/neighborhood-content';
+
+const bySlug = (s) => cars.find((c) => c.slug === s);
+const cullinan = bySlug('rolls-royce-cullinan');
+const gls = bySlug('mercedes-maybach-gls-600');
+
+const { deposit, mileage, minimumAge, cancellation, taxesAndFeesRate, chauffeurHourly, delivery, collection } = rentalTerms;
+const perDay = mileage.includedPerDay;
+const taxPct = Math.round(taxesAndFeesRate * 100);
+const miami = delivery.find((d) => d.area === 'Miami');
+const fll = delivery.find((d) => d.area === 'Fort Lauderdale');
+const downtown = downtownDeliveryEachWay;
+const tiers = cullinan.discountTiers;
+const threeDays = tiers[0].days;
+const fiveDays = tiers[1].days;
+const sevenDays = tiers[2].days;
+
+const money = (n) => Math.round(Number(n) * 100) / 100;
+const usd = (n) => {
+  const cents = Math.round(Number(n) * 100);
+  const hasCents = cents % 100 !== 0;
+  return (cents / 100).toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+};
+const fullLabel = (c) => {
+  const shown = carLabel(c);
+  if (shown.startsWith(c.make) || shown.startsWith('Mercedes-')) return shown;
+  return `${c.make} ${shown}`;
+};
+const perDayRate = (car, days) =>
+  days >= car.discountTiers[0].days
+    ? rateForDays(car.price, days, car.discountTiers).perDay
+    : car.price;
+const quote = (car, days) => {
+  const rate = perDayRate(car, days);
+  const sub = money(rate * days);
+  const tax = money(sub * taxesAndFeesRate);
+  return {
+    days,
+    rate,
+    sub,
+    tax,
+    delivery: miami.fee,
+    total: money(sub + tax + miami.fee),
+    miles: perDay * days,
+  };
+};
+const liters = (c) => c.drivetrain.match(/(\d+(?:\.\d+)?)L/)[1];
+const toSixty = (c) => c.zeroToSixty.replace(/s$/, ' seconds');
+
+const dayQuote = quote(cullinan, 1);
+const threeQuote = quote(cullinan, threeDays);
+const fiveQuote = quote(cullinan, fiveDays);
+const weekQuote = quote(cullinan, sevenDays);
+const glsDay = quote(gls, 1);
+const twoDays = threeDays - 1;
+const twoDaySub = cullinan.price * twoDays;
+const daySave = cullinan.price - weekQuote.rate;
+const dayGap = cullinan.price - gls.price;
+const sampleExtra = 30;
+const sampleMiles = perDay + sampleExtra;
+const sampleOverage = sampleExtra * mileage.overagePerMile;
+
+const bands = [
+  { label: `1 to ${threeDays - 1} days`, days: 1, pooled: false },
+  { label: `${threeDays} to ${fiveDays - 1} days`, days: threeDays, pooled: true },
+  { label: `${fiveDays} to ${sevenDays - 1} days`, days: fiveDays, pooled: true },
+  { label: `${sevenDays}+ days`, days: sevenDays, pooled: true },
+];
+const bookings = [
+  { quote: dayQuote, note: 'a wedding or a birthday dinner' },
+  { quote: threeQuote, note: 'a long weekend' },
+  { quote: fiveQuote, note: 'a work week' },
+  { quote: weekQuote, note: 'a full stay' },
+];
+const compareRows = [
+  { label: `1 to ${threeDays - 1} days`, cullinan: `${usd(cullinan.price)} a day`, gls: `${usd(gls.price)} a day` },
+  { label: `${threeDays}+ days`, cullinan: `${usd(threeQuote.rate)} a day`, gls: `${usd(perDayRate(gls, threeDays))} a day` },
+  { label: `${fiveDays}+ days`, cullinan: `${usd(fiveQuote.rate)} a day`, gls: `${usd(perDayRate(gls, fiveDays))} a day` },
+  { label: `${sevenDays}+ days`, cullinan: `${usd(weekQuote.rate)} a day`, gls: `${usd(perDayRate(gls, sevenDays))} a day` },
+  { label: 'Power, 0-60', cullinan: `${cullinan.power} hp, ${cullinan.zeroToSixty}`, gls: `${gls.power} hp, ${gls.zeroToSixty}` },
+  { label: 'One day, delivered in Miami', cullinan: usd(dayQuote.total), gls: usd(glsDay.total) },
+];
+
+const deliveryLine = `Delivery is ${miami.display} each way in Miami, including Miami International, Brickell and South Beach. Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale is ${fll.display} each way.`;
+const epaHref = `https://www.fueleconomy.gov/feg/PowerSearch.do?action=noform&path=1&year1=${cullinan.year}&year2=${cullinan.year}&make=Rolls-Royce&baseModel=Cullinan&srchtyp=ymm`;
+
+const SITE = 'https://www.lussarocollection.com';
+const SLUG = 'how-much-to-rent-a-rolls-royce-miami';
+const PATH = `/blog/${SLUG}`;
+const PAGE_URL = `${SITE}${PATH}`;
+
+const HERO_KEY = '/cars/rolls-royce-cullinan-rental-miami-front-quarter.jpg';
+const heroSrc = `/blog/${SLUG}-hero-760.webp`;
+const heroSrcSet = [
+  [560, 560],
+  [760, 760],
+  [800, 800],
+  [1120, 1024],
+].map(([file, width]) => `/blog/${SLUG}-hero-${file}.webp ${width}w`).join(', ');
+const heroAlt = altFor(HERO_KEY);
+
+const fig = (name, key, height) => ({
+  src: `/blog/${SLUG}-${name}-1000.webp`,
+  srcSet: `/blog/${SLUG}-${name}-700.webp 700w, /blog/${SLUG}-${name}-1000.webp 1000w`,
+  width: 1000,
+  height,
+  alt: altFor(key),
+});
+const sidePhoto = fig('side', '/cars/rolls-royce-cullinan-rental-miami-side-profile.jpg', 667);
+const coachPhoto = fig('coach', '/cars/rolls-royce-cullinan-rental-miami-coach-door-open.jpg', 667);
+const starlightPhoto = fig('starlight', '/cars/rolls-royce-cullinan-rental-miami-starlight-headliner.jpg', 667);
+const glsPhoto = fig('gls', '/cars/mercedes-maybach-gls-600-rental-miami-side-skyline.jpg', 666);
+
+const OG_IMAGE = `${SITE}/og/${SLUG}.jpg`;
+
+const PUBLISHED_ISO = '2026-11-30';
+const UPDATED_ISO = '2026-11-30';
+const published = 'November 30, 2026';
+const updated = 'November 30, 2026';
+const readingMinutes = 8;
+
+const TITLE = 'How Much to Rent a Rolls-Royce in Miami | Lussaro Collection';
+const DESCRIPTION = `How much to rent a Rolls-Royce in Miami: the Rolls-Royce Cullinan is ${usd(cullinan.price)} a day, ${usd(weekQuote.rate)} for ${sevenDays}+ days. Taxes, delivery, deposit and four bookings priced out.`;
+const waMessage = 'Hi, I read your Rolls-Royce cost guide and want the Rolls-Royce Cullinan.';
+const wa = whatsappWith(waMessage, { car: cullinan.name, page: PATH });
+
+const testimonial = reviews.find((r) => r.name === 'demarcus king');
+
+const toc = [
+  { id: 'rate-ladder', label: 'The rate ladder' },
+  { id: 'four-bookings', label: 'Four bookings, priced out' },
+  { id: 'outside-the-rate', label: 'Costs outside the daily rate' },
+  { id: 'what-it-buys', label: 'What the money buys' },
+  { id: 'maybach-instead', label: 'When a Maybach is the better buy' },
+  { id: 'with-a-driver', label: 'With a driver' },
+  { id: 'how-to-book', label: 'How to book it' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const faqs = [
+  {
+    q: 'How much does it cost to rent a Rolls-Royce for a day in Miami?',
+    a: `The ${fullLabel(cullinan)} is ${usd(cullinan.price)} for one day. With ${taxPct}% taxes and fees and Miami delivery at ${usd(miami.fee)}, a one-day rental comes to ${usd(dayQuote.total)}, plus a ${deposit.display} refundable deposit. The day includes ${perDay} miles, and extra miles are ${usd(mileage.overagePerMile)} each.`,
+  },
+  {
+    q: 'Is it cheaper to rent a Rolls-Royce for a week?',
+    a: `Per day, yes. The rate drops to ${usd(threeQuote.rate)} for ${threeDays}+ days, ${usd(fiveQuote.rate)} for ${fiveDays}+ and ${usd(weekQuote.rate)} for ${sevenDays}+. ${sevenDays} days come to ${usd(weekQuote.sub)} before taxes and delivery, with ${weekQuote.miles} miles pooled across the rental.`,
+  },
+  {
+    q: 'What is the deposit on a Rolls-Royce rental?',
+    a: `${deposit.display}, held and released after the car is inspected on return, less any applicable deductions. It is separate from the rental total.`,
+  },
+  {
+    q: 'Can I rent a Rolls-Royce with a chauffeur?',
+    a: `A chauffeured ${fullLabel(cullinan)} can be discussed on request and is quoted separately, since there is no published hourly rate for it. The published chauffeur option is the ${fullLabel(gls)}, from ${chauffeurHourly.display} an hour with the chauffeur, car and fuel included.`,
+  },
+  {
+    q: 'Where do you deliver a Rolls-Royce in Miami?',
+    a: `${deliveryLine} The four totals on this page use one Miami delivery of ${usd(miami.fee)}. ${collection.summary}`,
+  },
+];
+
+const authorSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE}/about#robert`,
+  name: 'Robert Comella',
+  jobTitle: 'Founder',
+  url: `${SITE}/about`,
+  worksFor: { '@type': 'Organization', name: business.brandName, url: `${SITE}/` },
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'How Much to Rent a Rolls-Royce in Miami',
+  description: DESCRIPTION,
+  image: OG_IMAGE,
+  datePublished: PUBLISHED_ISO,
+  dateModified: UPDATED_ISO,
+  author: { '@id': `${SITE}/about#robert` },
+  publisher: {
+    '@type': 'Organization',
+    name: business.brandName,
+    logo: { '@type': 'ImageObject', url: `${SITE}/favicon.png` },
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLine)}`;
+const linkClass = 'text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]';
+const headerLink = 'text-white underline decoration-white/40 underline-offset-2 hover:decoration-white';
+---
+<Layout
+  title={TITLE}
+  description={DESCRIPTION}
+  image={OG_IMAGE}
+  type="article"
+  breadcrumbName="How much to rent a Rolls-Royce"
+  schema={[articleSchema, authorSchema, faqSchema]}
+>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:text-black focus:px-5 focus:py-3 focus:rounded-full focus:font-semibold focus:ring-2 focus:ring-[#ff1516]"
+  >
+    Skip to content
+  </a>
+
+  <Nav />
+
+  <main id="main" tabindex="-1">
+    <header class="bg-[#0a0a0a] pt-28 md:pt-32 pb-12 md:pb-16">
+      <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+        <nav aria-label="Breadcrumb" class="mb-7">
+          <ol class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs text-white/50">
+            <li><a href="/" class="hover:text-white transition">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/blog" class="hover:text-white transition">Rental Guides</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-white/70">How much to rent a Rolls-Royce</li>
+          </ol>
+        </nav>
+
+        <div class="lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-12 xl:gap-16">
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-1">
+            <p class="text-[#ff1516] tracking-[0.3em] uppercase text-xs mb-4">Guide</p>
+            <h1 class="font-display text-3xl md:text-[2.75rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
+              How Much to Rent a Rolls-Royce in Miami
+            </h1>
+            <p class="text-white/65 text-base md:text-lg leading-relaxed mt-5">
+              The {fullLabel(cullinan)} daily rate, the longer-stay ladder, and what a real booking adds on top.
+            </p>
+            <nav aria-label="Related pages" class="mt-4 text-sm leading-relaxed">
+              <a href="/pricing" class={headerLink}>Pricing</a>
+              <span aria-hidden="true" class="text-white/35"> · </span>
+              <a href="/rolls-royce-rental-miami" class={headerLink}>Rolls-Royce rental in Miami</a>
+            </nav>
+          </div>
+
+          <figure class="mt-8 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+            <img
+              src={heroSrc}
+              srcset={heroSrcSet}
+              sizes="(min-width: 1024px) 520px, 100vw"
+              width="760"
+              height="507"
+              alt={heroAlt}
+              fetchpriority="high"
+              decoding="async"
+              class="w-full h-auto rounded-2xl"
+            />
+            <figcaption class="text-white/50 text-xs mt-3 text-center lg:text-left">
+              {fullLabel(cullinan)}. The form below opens on this car, from {usd(cullinan.price)} a day.
+            </figcaption>
+          </figure>
+
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-2 lg:self-end">
+            <div class="mt-8 lg:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-white/60">
+              <span>By <a href="/about" class="text-white underline decoration-white/30 hover:decoration-white">Robert Comella</a>, founder</span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span><time datetime={PUBLISHED_ISO}>{published}</time> <span aria-hidden="true">·</span> Updated <time datetime={UPDATED_ISO}>{updated}</time></span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span>{readingMinutes} min read</span>
+            </div>
+
+            <div id="booking">
+              <BlogBookingCta car={cullinan.name} source={PAGE_URL} whatsappHref={wa} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <article>
+      <div class="bg-white text-[#0a0a0a] py-12 md:py-16">
+        <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+          <div class="not-prose mb-10 md:mb-14 rounded-2xl border border-[#e00e10]/20 bg-[#fff7f7] p-6 md:p-8 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] text-[#e00e10] font-semibold mb-3">Short answer</p>
+            <p class="text-lg leading-relaxed mb-4">
+              In Miami, a Rolls-Royce works like a weather event. Nobody on the sidewalk is checking the forecast once it pulls up.
+            </p>
+            <p class="text-lg md:text-xl leading-relaxed">
+              <strong>
+                How much to rent a Rolls-Royce in Miami: the <a href="/cars/rolls-royce-cullinan" class={linkClass}>{fullLabel(cullinan)}</a> is {usd(cullinan.price)} a day, falling to {usd(threeQuote.rate)} a day for {threeDays}+ days, {usd(fiveQuote.rate)} for {fiveDays}+ and {usd(weekQuote.rate)} for {sevenDays}+. Add {taxPct}% taxes and fees, one Miami delivery at {usd(miami.fee)}, and a {deposit.display} refundable deposit. A one-day rental delivered in Miami comes to {usd(dayQuote.total)} before any extra miles.
+              </strong>
+            </p>
+            <p class="text-sm mt-6 leading-relaxed">
+              <span class="font-semibold">Jump to:</span>{' '}
+              <a href="#rate-ladder" class={linkClass}>The rate ladder</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#four-bookings" class={linkClass}>Four bookings, priced out</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#outside-the-rate" class={linkClass}>Costs outside the daily rate</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#maybach-instead" class={linkClass}>When a Maybach is the better buy</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#with-a-driver" class={linkClass}>With a driver</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#faq" class={linkClass}>FAQ</a>
+            </p>
+          </div>
+
+          <div class="lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            <aside class="mb-10 lg:mb-0">
+              <nav aria-label="Table of contents" class="not-prose lg:sticky lg:top-28 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+                <h2 class="font-display text-base font-bold mb-3">On this page</h2>
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-2.5 text-sm">
+                  {toc.map((t, i) => (
+                    <li>
+                      <a href={`#${t.id}`} class="text-[#e00e10] hover:underline">
+                        <span class="text-black/60 tabular-nums mr-1">{i + 1}.</span>{t.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+
+            <div class="prose prose-neutral max-w-none prose-headings:font-display prose-headings:scroll-mt-28 prose-a:text-[#e00e10] prose-a:underline prose-a:decoration-[#e00e10]/40 prose-a:underline-offset-2 hover:prose-a:decoration-[#e00e10] prose-table:text-sm prose-h2:mt-12 prose-h2:pt-8 prose-h2:border-t prose-h2:border-black/10 first:prose-h2:mt-0 first:prose-h2:pt-0 first:prose-h2:border-0">
+
+        <h2 id="rate-ladder">The {fullLabel(cullinan)} rate ladder</h2>
+
+        <p>
+          Rolls-Royce rental price searches mix several models, so a national roundup swings from one car to another and never lands on a bill. This page prices one car: our {fullLabel(cullinan)}, at the rates on our pricing page, linked above.
+        </p>
+        <p>
+          The daily rate drops on its own as the booking gets longer. There is no code to ask for, and the lower rate is the one the calendar uses once the dates qualify.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Rental length</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Per-day rate</th>
+                <th scope="col" class="py-2 font-semibold">Miles included</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bands.map((band) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">{band.label}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(perDayRate(cullinan, band.days))}</td>
+                  <td class="py-2">{perDay} a day{band.pooled ? ', pooled' : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Pooled means a {threeDays}-day rental carries {perDay * threeDays} miles in total, spent however you like. A {sevenDays}-day rental carries {perDay * sevenDays}. Only the total at return is counted, not the miles on any single day.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={sidePhoto.src} srcset={sidePhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={sidePhoto.width} height={sidePhoto.height} alt={sidePhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {fullLabel(cullinan)} at {usd(cullinan.price)} a day, or {usd(weekQuote.rate)} a day once the booking reaches {sevenDays} days.</figcaption>
+        </figure>
+
+        <h2 id="four-bookings">Four bookings, priced out</h2>
+
+        <p>
+          A daily rate is not a bill. Here is what four common bookings cost, using the published ladder, {taxPct}% taxes and fees on the rental subtotal, and one Miami delivery at {usd(miami.fee)}.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Booking</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Rental subtotal</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Taxes and fees ({taxPct}%)</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Miami delivery</th>
+                <th scope="col" class="py-2 font-semibold">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bookings.map((row) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">{row.quote.days} {row.quote.days === 1 ? 'day' : 'days'} ({row.note})</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.sub)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.tax)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.delivery)}</td>
+                  <td class="py-2 whitespace-nowrap">{usd(row.quote.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Totals leave out the {deposit.display} deposit, which is held and released after the return inspection, and any miles beyond the allowance. Tax is applied to the rental subtotal only, after the multi-day rate, and the delivery fee is added after that.
+        </p>
+        <p>
+          Two things stand out. A {sevenDays}-day rental costs less per day than the 1-day rate by {usd(daySave)}, and one delivery barely moves the weekly number. If the trip is {threeDays} days long, book all {threeDays}: {threeDays} days at {usd(threeQuote.rate)} is {usd(threeQuote.sub)}, where {twoDays} days at {usd(cullinan.price)} is already {usd(twoDaySub)}.
+        </p>
+        <p>
+          {deliveryLine} The four totals above use the Miami fee. A different zone changes that one line, not the daily rate.
+        </p>
+
+        <h2 id="outside-the-rate">The costs outside the daily rate</h2>
+
+        <p>These are the lines people forget when they compare a headline rate with the number that actually gets confirmed.</p>
+        <ul>
+          <li><strong>Taxes and fees:</strong> {taxPct}% of the rental subtotal, after any multi-day rate. The deposit is not part of that base.</li>
+          <li><strong>Delivery:</strong> {deliveryLine} The handover point is agreed in your quote.</li>
+          <li><strong>Return:</strong> bring the car back to our location, or we collect it. {collection.summary}</li>
+          <li><strong>Deposit:</strong> {deposit.display}, refundable. {deposit.note}</li>
+          <li><strong>Mileage:</strong> {perDay} miles a day, pooled. Beyond that, {usd(mileage.overagePerMile)} a mile. Run {sampleMiles} miles on a one-day rental and the extra {sampleExtra} miles add {usd(sampleOverage)}.</li>
+          <li><strong>Fuel:</strong> a {liters(cullinan)}-liter V12 is not an economy car. The <a href={epaHref} target="_blank" rel="noopener noreferrer">EPA figures for the {cullinan.year} {fullLabel(cullinan)}</a> are worth a look before a long day of driving. Fuel is not in the rental rate.</li>
+        </ul>
+
+        <figure class="not-prose my-10">
+          <img src={coachPhoto.src} srcset={coachPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={coachPhoto.width} height={coachPhoto.height} alt={coachPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The rear door is the detail the daily rate is paying for. It opens toward the back, so the passenger steps out facing forward.</figcaption>
+        </figure>
+
+        <h2 id="what-it-buys">What the money buys</h2>
+
+        <p>
+          The price is for the arrival more than the engineering, though the engineering is real: a {liters(cullinan)}-liter twin-turbo V12, {cullinan.power} hp and {toSixty(cullinan)} to 60.
+        </p>
+        <p>
+          The rear doors are coach doors, hinged at the back, so a passenger steps out facing forward. All four close under power at the touch of a button. Ours is finished in orange leather under a starlight headliner, with room behind the rear seats for a day's bags. An umbrella stows in the door.
+        </p>
+        <p>
+          It also asks for attention in a garage. The car is long, and older garages can be tight. Four-wheel steering helps. Tell us the address and we plan the handover around it.
+        </p>
+        <p>
+          The {fullLabel(cullinan)} photographs beautifully parked. That is not a criticism. It is why someone books it for the arrival, rather than for the drive between two places.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={starlightPhoto.src} srcset={starlightPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={starlightPhoto.width} height={starlightPhoto.height} alt={starlightPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">Orange leather, and a starlight headliner over the rear seats. This is the cabin the {usd(cullinan.price)} day rate is renting.</figcaption>
+        </figure>
+
+        <h2 id="maybach-instead">When a Maybach is the better buy</h2>
+
+        <p>
+          If what you need is a quiet car with a superb back seat, the <a href="/cars/mercedes-maybach-gls-600">{fullLabel(gls)}</a> does most of the job for less. We would rather say that plainly than let the badge make the decision.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold"><span class="sr-only">Item</span></th>
+                <th scope="col" class="py-2 pr-3 font-semibold">{fullLabel(cullinan)}</th>
+                <th scope="col" class="py-2 font-semibold">{fullLabel(gls)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compareRows.map((row) => (
+                <tr class="border-b border-black/10">
+                  <th scope="row" class="py-2 pr-3 font-semibold text-left">{row.label}</th>
+                  <td class="py-2 pr-3 whitespace-nowrap">{row.cullinan}</td>
+                  <td class="py-2 whitespace-nowrap">{row.gls}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The one-day totals use the same math as the bookings above: the daily rate, {taxPct}% taxes and fees, and one Miami delivery at {usd(miami.fee)}. The {fullLabel(cullinan)} comes to {usd(dayQuote.total)}. The {fullLabel(gls)} comes to {usd(glsDay.total)}.
+        </p>
+        <p>
+          Our view: the extra {usd(dayGap)} a day on the {fullLabel(cullinan)} buys the coach doors and the photograph. For a wedding, a milestone birthday or a first night in town, that is the point, and it is worth paying for. For a week of meetings and dinners, the {fullLabel(gls)} at {usd(perDayRate(gls, sevenDays))} a day is the better purchase.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={glsPhoto.src} srcset={glsPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={glsPhoto.width} height={glsPhoto.height} alt={glsPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {fullLabel(gls)}, from {usd(gls.price)} a day, or {usd(perDayRate(gls, sevenDays))} a day at {sevenDays}+ days. Same job, less of the badge.</figcaption>
+        </figure>
+
+        <h2 id="with-a-driver">With a driver</h2>
+
+        <p>
+          Self-drive is the standard rental. A licensed driver aged {minimumAge} or over, named on the booking, drives the {fullLabel(cullinan)}.
+        </p>
+        <p>
+          If nobody in the party wants to drive, <a href="/chauffeur-service-miami">chauffeur service</a> runs in the {fullLabel(gls)} from {chauffeurHourly.display} an hour, with the chauffeur, car and fuel included. A chauffeured {fullLabel(cullinan)} can be discussed on request. There is no published hourly rate for it, so it is quoted separately.
+        </p>
+        <p>
+          For a full wedding-day plan, from the couple's car to a second car for the party, see <a href="/wedding-car-rental-miami">wedding car rental in Miami</a>. The {fullLabel(cullinan)} specs and photos sit on the Rolls-Royce rental in Miami page, linked above.
+        </p>
+
+        <h2 id="how-to-book">How to book it</h2>
+
+        <p>
+          Send the dates, the delivery address and whether you want a driver. We confirm availability, delivery and the full total in writing before anything is booked. Hours are {hoursSummary}.
+        </p>
+        <p>
+          {cancellation.summary} Book once the date is fixed. Full terms are in our <a href="/terms">terms of service</a>. For news on the car itself, the <a href="https://newsroom.rolls-roycemotorcars.com/" target="_blank" rel="noopener noreferrer">Rolls-Royce newsroom</a> covers the {fullLabel(cullinan)} from the factory side.
+        </p>
+
+        <figure class="not-prose my-10 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+          <blockquote class="text-[#0a0a0a]/80 leading-relaxed">
+            <p>“{testimonial.text}”</p>
+          </blockquote>
+          <figcaption class="mt-4 text-sm text-[#0a0a0a]/60">
+            <span class="font-semibold text-[#0a0a0a]">{testimonial.name}</span> — Google review
+          </figcaption>
+        </figure>
+
+        <h2 id="faq">FAQ</h2>
+
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+
+        <p>
+          Tell us the dates and the address. If the week is meetings and dinners rather than the arrival itself, we will say when the {fullLabel(gls)} is the one we would hand you.
+        </p>
+
+        <RelatedPosts currentSlug={SLUG} limit={1} />
+
+        <aside class="not-prose mt-12 rounded-2xl border border-black/10 bg-[#fafafa] p-6 flex flex-col sm:flex-row gap-5">
+          <img src="/favicon-96.png" width="64" height="64" alt="" aria-hidden="true"
+               loading="lazy" decoding="async"
+               class="w-16 h-16 rounded-full shrink-0 object-cover ring-1 ring-black/10" />
+          <div>
+            <p class="font-display font-bold text-lg">Robert Comella</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-1">Founder, {business.brandName}</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-3 leading-relaxed">
+              Robert founded Lussaro Collection in Miami and runs it hands-on — he answers the phone,
+              screens the renters and hands over the keys himself. The fleet started with a single
+              Mercedes-Maybach GLS 600 bought with his own savings. Every price, deposit and fee
+              quoted here is one he sets and honors personally.
+            </p>
+          </div>
+        </aside>
+
+        <aside class="not-prose mt-8 rounded-2xl border border-black/10 p-6">
+          <h2 class="font-display text-lg font-bold">Lussaro Collection</h2>
+          <dl class="mt-4 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt class="font-semibold">Address</dt>
+              <dd class="text-[#0a0a0a]/70">{addressLine}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Hours</dt>
+              <dd class="text-[#0a0a0a]/70">{hoursSummary}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Phone</dt>
+              <dd><a href={telHref} data-cta="blog_nap" class="text-[#e00e10] hover:underline">{business.phoneDisplay}</a></dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Delivery area</dt>
+              <dd class="text-[#0a0a0a]/70">{deliveryLine}</dd>
+            </div>
+          </dl>
+          <p class="mt-5">
+            <a href={mapLink} target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 min-h-[48px] text-sm text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]">
+              Open {addressLine} in Google Maps
+            </a>
+          </p>
+        </aside>
+
+        <p class="not-prose mt-10 text-center">
+          <a href="#main" class="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm text-[#0a0a0a]/60 hover:text-[#e00e10] transition">
+            <span aria-hidden="true">↑</span> Back to top
+          </a>
+        </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <CtaBand
+    title={'The Cullinan, with the total in writing. <span class="text-[#ff1516]">Send the dates</span>'}
+    subtitle={deliveryLine}
+    message={waMessage}
+    car={cullinan.name}
+    quoteHref="#booking"
+    quoteLabel="Check dates"
+  />
+  <StickyMobileCta message={waMessage} car={cullinan.name} />
+</Layout>
