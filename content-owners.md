@@ -80,6 +80,7 @@ When an agency asks how edits are tracked, this is the answer.
 | /fleet | Lussaro | review | Mostly the shared grid, plus editorial intro. |
 | /contact | Lussaro | review | |
 | /gallery | Lussaro | review | |
+| /cars/lamborghini-urus/availability | Lussaro | review | Google Ads sitelink landing page ("Check availability"), 29 Nov 2026. noindex and out of the sitemap. Rates and terms render from cars.js and rental-terms.js. Must stay substantially different from /cars/lamborghini-urus or the sitelink is disapproved as a duplicate. |
 | /cars/[slug] | generated | open | Template over fleet.js and car-content.js. Safe to edit — the data behind it is what carries the rules. |
 | /404 | generated | open | |
 

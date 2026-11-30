@@ -83,6 +83,8 @@ export default defineConfig({
     sitemap({
       changefreq: 'weekly',
       priority: 0.7,
+      // Ad-only landing pages are noindex, so they stay out of the sitemap too.
+      filter: (page) => !page.includes('/cars/lamborghini-urus/availability'),
       serialize: (item) => ({ ...item, lastmod: lastmodFor(item.url, buildDate) }),
     }),
     carsIndexRedirect(),
