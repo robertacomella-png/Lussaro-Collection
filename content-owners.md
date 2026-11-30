@@ -80,7 +80,7 @@ When an agency asks how edits are tracked, this is the answer.
 | /fleet | Lussaro | review | Mostly the shared grid, plus editorial intro. |
 | /contact | Lussaro | review | |
 | /gallery | Lussaro | review | |
-| /cars/lamborghini-urus/availability | Lussaro | review | Google Ads sitelink landing page ("Check availability"), 29 Nov 2026. noindex and out of the sitemap. Rates and terms render from cars.js and rental-terms.js. Must stay substantially different from /cars/lamborghini-urus or the sitelink is disapproved as a duplicate. |
+| /cars/[slug]/availability | Lussaro | review | Google Ads sitelink landing pages ("Check availability"), 29 Nov 2026: Urus, Huracán STO, Mercedes-Benz S580, Maybach GLS 600. One template; the car list is PAGES in the file. noindex and out of the sitemap. Rates and terms render from cars.js and rental-terms.js; reviews from ReviewCards. Must stay substantially different from each car page or the sitelink is disapproved as a duplicate. |
 | /cars/[slug] | generated | open | Template over fleet.js and car-content.js. Safe to edit — the data behind it is what carries the rules. |
 | /404 | generated | open | |
 

@@ -1,15 +1,17 @@
 ---
-// Google Ads sitelink landing page: "Available this week / Check availability"
-// on the Lamborghini Urus ad (owner's request, 29 Nov 2026).
+// Google Ads sitelink landing pages: "Available this week / Check availability"
+// (owner's request, 29 Nov 2026). Urus first, then the Huracán STO,
+// Mercedes-Benz S580 and Maybach GLS 600 the same day. Only the cars in PAGES
+// get one; add a car there to give it a page.
 //
 // Why a page and not a redirect: Google disapproves sitelinks that lead to the
 // same page or substantially the same content as another sitelink, so a second
-// URL for /cars/lamborghini-urus would not pass review. This page is built
+// URL for the car page would not pass review. This page is built
 // around booking the car (dates form, rate ladder, terms, how booking works)
 // rather than repeating the car page's photos, specs and editorial copy.
 //
 // noindex, follow: it exists for the ad, and must not compete in search with
-// /cars/lamborghini-urus or /lamborghini-urus-rental-miami. It is also left out
+// the car page or its rental landing page. It is also left out
 // of the sitemap (astro.config.mjs).
 //
 // The live calendar is switched off site-wide (SHOW_BOOKING_CALENDAR in
@@ -24,9 +26,38 @@ import { rentalTerms, deliveryEachWaySummary, rateForDays } from '@/data/rental-
 import { bookingSteps } from '@/data/booking-steps';
 import { altFor } from '@/data/image-alt';
 import { whatsappWith } from '@/data/business';
-import { getImageKitSrc, getImageKitSrcSet } from '@/lib/imageKit';
+import CarGallery from '@/components/fleet/CarGallery.jsx';
+import ReviewCards from '@/components/reviews/ReviewCards.astro';
 
-const car = cars.find((c) => c.slug === 'lamborghini-urus');
+// getStaticPaths runs in its own scope, so PAGES lives inside it.
+export function getStaticPaths() {
+  // name: the full public name for the heading. short: the name used mid-
+  // sentence. cta: the data-cta value (urus_availability predates the others and
+  // is kept so its reporting stays continuous). extra: photos beyond the car's
+  // own, matching what that car's listing shows.
+  const PAGES = {
+    'lamborghini-urus': {
+      name: 'Lamborghini Urus', short: 'Urus', cta: 'urus_availability',
+      extra: [
+        '/gallery/lamborghini-urus-rental-miami-brickell-cobblestones.jpg',
+        '/gallery/lamborghini-urus-rental-miami-brickell-side-profile.jpg',
+        '/gallery/lamborghini-urus-rental-miami-sunset-waterfront.jpg',
+        '/gallery/lamborghini-urus-rental-miami-quilted-interior.jpg',
+      ],
+    },
+    'huracan-sto': { name: 'Lamborghini Huracán STO', short: 'STO', cta: 'sto_availability' },
+    'mercedes-s580': { name: 'Mercedes-Benz S580', short: 'S580', cta: 's580_availability' },
+    'mercedes-maybach-gls-600': { name: 'Mercedes-Maybach GLS 600', short: 'GLS 600', cta: 'gls600_availability' },
+  };
+
+  return Object.entries(PAGES).map(([slug, page]) => {
+    const car = cars.find((c) => c.slug === slug);
+    if (!car) throw new Error(`availability: no car with slug "${slug}" in cars.js`);
+    return { params: { slug }, props: { car, page } };
+  });
+}
+
+const { car, page } = Astro.props;
 const carPath = `/cars/${car.slug}`;
 const pagePath = `${carPath}/availability`;
 
@@ -47,54 +78,97 @@ const rates = [
   }),
 ];
 
-const message = `Hi, I'd like to check availability for the ${car.name}. My dates are: `;
+const message = `Hi, I'd like to check availability for the ${page.name}. My dates are: `;
 const wa = whatsappWith(message, { car: car.name, page: pagePath });
 
-const hero = car.images?.[0];
-const title = `${car.name} Availability Miami | Lussaro Collection`;
-const description = `Check ${car.name} availability in Miami. Send your dates and we confirm whether it is free. ${usd(car.price)} a day, delivered to your hotel, home or the airport.`;
+// The car's own photos plus any extras its listing shows, so the top of the
+// page reads as the listing (owner's request, 29 Nov 2026).
+const galleryImages = [...car.images.filter((i) => i.startsWith('/cars/')), ...(page.extra ?? [])];
+const drivetrain = String(car.drivetrain || '').replace(/(\d+(?:\.\d+)?)L\b/g, '$1-liter');
+const threeDay = rateForDays(car.price, tiers[0].days, tiers).perDay;
+const title = `${page.name} Availability Miami | Lussaro Collection`;
+const description = `Check ${page.name} availability in Miami. Send your dates and we confirm whether it is free. ${usd(car.price)} a day, delivered to your hotel, home or the airport.`;
 ---
 <Layout title={title} description={description}>
   <meta slot="head" name="robots" content="noindex, follow" />
   <Nav />
 
   <main class="bg-[#0a0a0a] text-white">
-    <section class="pt-28 md:pt-36 pb-14 md:pb-20">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-14 items-start">
-        <div>
-          <p class="text-[#ff1516] tracking-[0.3em] uppercase text-xs mb-4">Lamborghini Urus</p>
-          <h1 class="font-display text-4xl md:text-5xl font-semibold leading-tight">
-            Lamborghini Urus availability in <span class="text-[#ff1516]">Miami</span>
-          </h1>
-          <p class="mt-5 text-white/70 text-lg leading-relaxed max-w-xl">
-            Tell us your dates and we will confirm whether the Urus is free, with the
-            full price for your rental. {usd(car.price)} a day, delivered to you.
-          </p>
+    {/* Laid out like the car's listing: gallery
+        left, price card right. Where the listing has Reserve and WhatsApp
+        buttons, this page has the dates form, since checking dates is the one
+        thing the sitelink promises. */}
+    <section class="pt-28 md:pt-32 pb-12 md:pb-16">
+      <div class="max-w-[1240px] mx-auto px-5 md:px-8">
+        <h1 class="font-display text-center text-[2rem] leading-[1.08] md:text-5xl lg:text-[3.4rem] font-bold tracking-tight uppercase">
+          {page.name} availability in <span class="text-[#ff1516]">Miami</span>
+        </h1>
+        <p class="text-white/70 text-center text-base md:text-lg leading-relaxed mt-4 max-w-2xl mx-auto">
+          Tell us your dates and we will confirm whether the {page.short} is free, with the full price for your rental.
+        </p>
 
-          <BlogBookingCta car={car.name} source={pagePath} whatsappHref={wa} cta="urus_availability" className="mt-8 w-full max-w-md text-left" />
+        {/* Grid placement as on the car pages: photos, then the price card,
+            then reviews on a phone; reviews under the photos from lg up. */}
+        <div class="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-8 lg:gap-x-12 lg:gap-y-8 items-start mt-9 md:mt-12">
+          <div class="lg:col-start-1 lg:row-start-1 min-w-0">
+            <CarGallery images={galleryImages} name={car.name} slug={`g-${car.slug}-availability`} alts={galleryImages.map((src) => altFor(src))} client:load />
+          </div>
+
+          <div class="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:pt-4">
+            <div class="text-center lg:text-left">
+              {/* Two-tier price, the owner's layout from the car pages: the 1-day
+                  rate, then the 3-day rate. #ff1516 clears AA on #0a0a0a. Sized down
+                  on small phones: the STO's four-digit rates overflowed 320px. */}
+              <div class="flex flex-wrap items-end justify-center lg:justify-start gap-x-6 sm:gap-x-10 gap-y-4">
+                <div>
+                  <p class="text-white/55 text-xs font-semibold uppercase tracking-[0.2em]">1 Day</p>
+                  <p class="font-display text-white text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-none mt-2">{usd(car.price)}</p>
+                </div>
+                <div>
+                  <p class="text-[#ff1516] text-xs font-semibold uppercase tracking-[0.2em]">{tiers[0].days} Days+</p>
+                  <p class="font-display text-[#ff1516] text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-none mt-2">{usd(threeDay)}<span class="text-white/55 text-lg font-sans font-normal tracking-normal"> / day</span></p>
+                </div>
+              </div>
+              <p class="text-white/70 text-sm mt-3">{tiers[0].days} days is {usd(threeDay * tiers[0].days)} before taxes and delivery.</p>
+
+              <ul class="mt-6 space-y-1.5 text-white/70 text-[15px] leading-relaxed list-none p-0">
+                <li>{milesPerDay} miles per day included</li>
+                <li>{usd(rentalTerms.mileage.overagePerMile)} per additional mile</li>
+                <li>{car.deposit.display} refundable security deposit</li>
+                <li>{car.minimumAge}+ with qualifying insurance</li>
+              </ul>
+            </div>
+
+            <div class="mt-8 pt-7 border-t border-white/10 grid grid-cols-2 gap-6 text-center lg:text-left">
+              <div>
+                <p class="text-white/55 text-[11px] uppercase tracking-[0.16em]">Power</p>
+                <p class="font-display text-white text-3xl font-bold mt-1.5">{car.power}<span class="text-lg text-white/55"> hp</span></p>
+                <p class="text-white/55 text-sm mt-0.5">{drivetrain}</p>
+              </div>
+              <div>
+                <p class="text-white/55 text-[11px] uppercase tracking-[0.16em]">0–60</p>
+                <p class="font-display text-white text-3xl font-bold mt-1.5">{car.zeroToSixty}</p>
+                {car.seats && <p class="text-white/55 text-sm mt-0.5">{car.seats} seats{car.seatsNote ? ` (${car.seatsNote})` : ''}</p>}
+              </div>
+            </div>
+
+            <div class="mt-8 pt-7 border-t border-white/10" data-avail-form>
+              <p class="font-display text-white text-lg font-semibold text-center lg:text-left mb-4">Check your dates</p>
+              <BlogBookingCta car={car.name} source={pagePath} whatsappHref={wa} cta={page.cta} className="w-full text-left" />
+            </div>
+          </div>
+
+          <div class="lg:col-start-1 lg:row-start-2 min-w-0">
+            <ReviewCards carName={car.name} make={car.make} />
+          </div>
         </div>
-
-        {hero && (
-          <figure class="rounded-3xl overflow-hidden ring-1 ring-white/10 bg-[#0f0f0f] aspect-[4/3]">
-            <img
-              src={getImageKitSrc(hero, 1000)}
-              srcset={getImageKitSrcSet(hero)}
-              sizes="(min-width: 1024px) 560px, 100vw"
-              width="1000" height="750"
-              alt={altFor(hero) ?? car.name}
-              class="w-full h-full object-cover"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </figure>
-        )}
       </div>
     </section>
 
     <section class="border-t border-white/5 py-14 md:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-10 md:gap-14">
         <div>
-          <h2 class="font-display text-2xl md:text-3xl font-semibold">Urus rates</h2>
+          <h2 class="font-display text-2xl md:text-3xl font-semibold">{page.short} rates</h2>
           <p class="mt-3 text-white/60">The per-day rate drops as the rental gets longer.</p>
           <table class="mt-6 w-full text-left">
             <caption class="sr-only">{car.name} daily rate by rental length</caption>
@@ -160,7 +234,7 @@ const description = `Check ${car.name} availability in Miami. Send your dates an
         </ol>
         <p class="mt-10 text-white/60">
           Photos, specs and the full story on the car are on the
-          <a href={carPath} class="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">Lamborghini Urus page</a>.
+          <a href={carPath} class="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">{page.name} page</a>.
           To compare it with the rest of the collection, see <a href="/fleet" class="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">the fleet</a>.
         </p>
       </div>
@@ -169,3 +243,19 @@ const description = `Check ${car.name} availability in Miami. Send your dates an
 
   <StickyMobileCta message={message} car={car.name} page={pagePath} />
 </Layout>
+
+<style is:global>
+  /* Safari draws the shared form's <select> as a native menulist and ignores
+     its padding, so it rendered 25px tall beside 50px fields — too small to tap
+     on a phone. Drawn by hand here so it matches the inputs. */
+  [data-avail-form] select {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 50px;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='rgba(255,255,255,0.8)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m7 15 5 5 5-5M7 9l5-5 5 5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 16px;
+  }
+</style>
