@@ -12,6 +12,7 @@ This is what stops the site competing with itself — the failure mode where two
 
 | Primary keyword | Used on | Date | Cluster |
 |---|---|---|---|
+| mercedes s class rental | [/blog/mercedes-s-class-rental-miami](../luxe-drive-flow/src/pages/blog/mercedes-s-class-rental-miami.astro) | 2026-12-01 | S-Class |
 | how much to rent a rolls royce | [/blog/how-much-to-rent-a-rolls-royce-miami](../luxe-drive-flow/src/pages/blog/how-much-to-rent-a-rolls-royce-miami.astro) | 2026-11-30 | Rolls-Royce |
 | what is an exotic car | [/blog/what-is-an-exotic-car-miami-rental](../luxe-drive-flow/src/pages/blog/what-is-an-exotic-car-miami-rental.astro) | 2026-11-29 | Exotic cars |
 | things to do on new years eve miami | [/blog/things-to-do-on-new-years-eve-miami](../luxe-drive-flow/src/pages/blog/things-to-do-on-new-years-eve-miami.astro) | 2026-11-28 | New Year's Eve |
@@ -31,6 +32,22 @@ This is what stops the site competing with itself — the failure mode where two
 ---
 
 ## Detail
+
+### mercedes s class rental
+**Post:** `/blog/mercedes-s-class-rental-miami`
+**Date:** December 1, 2026
+
+**Secondaries used:**
+- mercedes s class for rent *(210/mo, KD 5, SE Ranking saved data, Nov 25, 2026)*
+- mercedes benz s class rental *(210/mo, KD 6, SE Ranking saved data; Keyword Planner 210/mo)*
+- s580 rental *(50/mo, Keyword Planner; the cost answer, not the commercial Miami term)*
+- mercedes benz rental miami *(20/mo, KD 7, SE Ranking saved data)*
+
+**Why this primary:** informational cost query, 210/mo, KD 6, SE Ranking US saved data pulled Nov 25, 2026. Keyword Planner on Dec 1, 2026 confirmed 210/mo. Ads competition on that pull was high, which is advertiser bidding, not organic difficulty. No page targeted this national cost phrasing. `/mercedes-s580-rental-miami` and `/cars/mercedes-s580` keep the commercial "s580 rental miami" and "mercedes s class rental miami" terms. `/blog/mercedes-s580-vs-maybach-s580-rental-miami` keeps the head-to-head. `/mercedes-rental-miami` keeps "mercedes rental miami". This post prices the Mercedes-Benz S580 ladder, three bookings with tax and Miami delivery, and sends the Maybach decision to the comparison.
+
+**Do not reuse.** Close variants that return the same SERP — "mercedes s class for rent" and "mercedes benz s class rental" — stay with this post as secondaries. They are not a second primary.
+
+---
 
 ### how much to rent a rolls royce
 **Post:** `/blog/how-much-to-rent-a-rolls-royce-miami`

@@ -16,6 +16,18 @@
 
 export const posts = [
   {
+    slug: 'mercedes-s-class-rental-miami',
+    title: 'Mercedes S-Class Rental in Miami: What It Costs and How It Works',
+    excerpt:
+      'What a Mercedes S-Class rental costs in Miami. The Mercedes-Benz S580 rate ladder, three bookings with tax and delivery, and when the Maybach is the one to take instead.',
+    published: '2026-12-01',
+    updated: '2026-12-01',
+    hero: '/cars/mercedes-s580-rental-miami-side-palms.jpg',
+    cluster: 'S-Class',
+    readingMinutes: 8,
+    relatedCars: ['mercedes-s580', 'mercedes-maybach-s580', 'mercedes-maybach-gls-600'],
+  },
+  {
     slug: 'how-much-to-rent-a-rolls-royce-miami',
     title: 'How Much to Rent a Rolls-Royce in Miami',
     excerpt:
