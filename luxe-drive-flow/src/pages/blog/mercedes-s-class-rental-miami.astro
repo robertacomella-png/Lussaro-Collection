@@ -1,0 +1,643 @@
+---
+// Mercedes S-Class rental in Miami. Informational cost guide on template.astro.
+// Every rate, tax, delivery fee, deposit, mile and age renders from fleet.js,
+// cars.js, rental-terms.js and neighborhood-content.js. The hero source is
+// 2000px wide, so the 560–1560 ladder is a downscale, not an upscale.
+
+// KEYWORD CLUSTER — must match the entry in /used-keywords.md
+//   PRIMARY:    mercedes s class rental
+//   SECONDARY:  mercedes s class for rent,
+//               mercedes benz s class rental,
+//               s580 rental,
+//               mercedes benz rental miami
+//   /mercedes-s580-rental-miami keeps "mercedes s class rental miami".
+//   /cars/mercedes-s580 keeps the commercial S580 page.
+//   /blog/mercedes-s580-vs-maybach-s580-rental-miami keeps the head-to-head.
+
+import Layout from '@/layouts/Layout.astro';
+import Nav from '@/components/site/Nav.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import StickyMobileCta from '@/components/site/StickyMobileCta.astro';
+import RelatedPosts from '@/components/blog/RelatedPosts.astro';
+import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
+import { altFor } from '@/data/image-alt';
+import { cars } from '@/data/cars';
+import { carLabel } from '@/data/fleet';
+import { reviews } from '@/data/reviews';
+import { business, telHref, whatsappWith, addressLine, hoursSummary } from '@/data/business';
+import { rentalTerms, rateForDays } from '@/data/rental-terms';
+import { downtownDeliveryEachWay } from '@/data/neighborhood-content';
+
+const bySlug = (s) => cars.find((c) => c.slug === s);
+const s580 = bySlug('mercedes-s580');
+const maybach = bySlug('mercedes-maybach-s580');
+const gls = bySlug('mercedes-maybach-gls-600');
+
+const { deposit, mileage, minimumAge, cancellation, taxesAndFeesRate, chauffeurHourly, delivery, collection, insurance } = rentalTerms;
+const perDay = mileage.includedPerDay;
+const taxPct = Math.round(taxesAndFeesRate * 100);
+const miami = delivery.find((d) => d.area === 'Miami');
+const fll = delivery.find((d) => d.area === 'Fort Lauderdale');
+const downtown = downtownDeliveryEachWay;
+const tiers = s580.discountTiers;
+const threeDays = tiers[0].days;
+const fiveDays = tiers[1].days;
+const sevenDays = tiers[2].days;
+
+const money = (n) => Math.round(Number(n) * 100) / 100;
+const usd = (n) => {
+  const cents = Math.round(Number(n) * 100);
+  const hasCents = cents % 100 !== 0;
+  return (cents / 100).toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+};
+const fullLabel = (c) => {
+  const shown = carLabel(c);
+  if (shown.startsWith(c.make) || shown.startsWith('Mercedes-')) return shown;
+  return `${c.make} ${shown}`;
+};
+const perDayRate = (car, days) =>
+  days >= car.discountTiers[0].days
+    ? rateForDays(car.price, days, car.discountTiers).perDay
+    : car.price;
+const quote = (car, days) => {
+  const rate = perDayRate(car, days);
+  const sub = money(rate * days);
+  const tax = money(sub * taxesAndFeesRate);
+  return {
+    days,
+    rate,
+    sub,
+    tax,
+    delivery: miami.fee,
+    total: money(sub + tax + miami.fee),
+    miles: perDay * days,
+  };
+};
+const toSixty = (c) => c.zeroToSixty.replace(/s$/, ' seconds');
+
+const dayQuote = quote(s580, 1);
+const threeQuote = quote(s580, threeDays);
+const fiveQuote = quote(s580, fiveDays);
+const weekQuote = quote(s580, sevenDays);
+const twoDays = threeDays - 1;
+const twoDaySub = s580.price * twoDays;
+const daySave = s580.price - weekQuote.rate;
+const dayGap = maybach.price - s580.price;
+const threeGap = perDayRate(maybach, threeDays) - threeQuote.rate;
+const sampleExtra = 80;
+const sampleDriven = weekQuote.miles + sampleExtra;
+const sampleOverage = sampleExtra * mileage.overagePerMile;
+const floorPrice = Math.min(...cars.map((c) => c.price));
+const onlyFloor = s580.price === floorPrice && cars.filter((c) => c.price === floorPrice).length === 1;
+const sameMaybachLadder = [1, threeDays, fiveDays, sevenDays].every(
+  (days) => perDayRate(maybach, days) === perDayRate(gls, days),
+);
+
+const bands = [
+  { label: `1 to ${threeDays - 1} days`, days: 1, pooled: false },
+  { label: `${threeDays} to ${fiveDays - 1} days`, days: threeDays, pooled: true },
+  { label: `${fiveDays} to ${sevenDays - 1} days`, days: fiveDays, pooled: true },
+  { label: `${sevenDays}+ days`, days: sevenDays, pooled: true },
+];
+const bookings = [
+  { quote: dayQuote, note: 'a dinner and a meeting' },
+  { quote: threeQuote, note: 'a weekend' },
+  { quote: weekQuote, note: 'a working week' },
+];
+const compareRows = [
+  { label: 'Daily rate', s580: `${usd(s580.price)} a day`, maybach: `${usd(maybach.price)} a day`, gls: `${usd(gls.price)} a day` },
+  { label: `${threeDays}+ days`, s580: `${usd(threeQuote.rate)} a day`, maybach: `${usd(perDayRate(maybach, threeDays))} a day`, gls: `${usd(perDayRate(gls, threeDays))} a day` },
+  { label: `${fiveDays}+ days`, s580: `${usd(fiveQuote.rate)} a day`, maybach: `${usd(perDayRate(maybach, fiveDays))} a day`, gls: `${usd(perDayRate(gls, fiveDays))} a day` },
+  { label: `${sevenDays}+ days`, s580: `${usd(weekQuote.rate)} a day`, maybach: `${usd(perDayRate(maybach, sevenDays))} a day`, gls: `${usd(perDayRate(gls, sevenDays))} a day` },
+  { label: 'Power', s580: `${s580.power} hp`, maybach: `${maybach.power} hp`, gls: `${gls.power} hp` },
+  { label: '0-60 mph', s580: s580.zeroToSixty, maybach: maybach.zeroToSixty, gls: gls.zeroToSixty },
+  { label: 'Drivetrain', s580: s580.drivetrain, maybach: maybach.drivetrain, gls: gls.drivetrain },
+  { label: 'Deposit', s580: deposit.display, maybach: maybach.deposit.display, gls: gls.deposit.display },
+  { label: 'Best for', s580: 'Driving yourself', maybach: 'Being driven', gls: 'Luggage and groups' },
+];
+
+const miamiDeliveryLine = `Delivery is ${miami.display} each way in Miami, including Miami International, Brickell and South Beach.`;
+const deliveryLine = `${miamiDeliveryLine} Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale is ${fll.display} each way.`;
+
+const SITE = 'https://www.lussarocollection.com';
+const SLUG = 'mercedes-s-class-rental-miami';
+const PATH = `/blog/${SLUG}`;
+const PAGE_URL = `${SITE}${PATH}`;
+
+const HERO_KEY = '/cars/mercedes-s580-rental-miami-side-palms.jpg';
+const heroSrc = `/blog/${SLUG}-hero-760.webp`;
+const heroSrcSet = [560, 760, 800, 1120, 1200, 1560]
+  .map((w) => `/blog/${SLUG}-hero-${w}.webp ${w}w`)
+  .join(', ');
+const heroAlt = altFor(HERO_KEY);
+
+const fig = (name, key, height) => ({
+  src: `/blog/${SLUG}-${name}-1000.webp`,
+  srcSet: `/blog/${SLUG}-${name}-700.webp 700w, /blog/${SLUG}-${name}-1000.webp 1000w`,
+  width: 1000,
+  height,
+  alt: altFor(key),
+});
+const frontPhoto = fig('front', '/cars/mercedes-s580-rental-miami-front-quarter.jpg', 647);
+const interiorPhoto = fig('interior', '/cars/mercedes-s580-rental-miami-interior.jpg', 667);
+const dashPhoto = fig('dashboard', '/cars/mercedes-s580-rental-miami-dashboard.jpg', 667);
+const maybachPhoto = fig('maybach', '/cars/mercedes-maybach-s580-rental-miami-executive-rear-seats.jpg', 667);
+const glsPhoto = fig('gls', '/cars/mercedes-maybach-gls-600-rental-miami-side-skyline.jpg', 666);
+
+const OG_IMAGE = `${SITE}/og/${SLUG}.jpg`;
+
+const PUBLISHED_ISO = '2026-12-01';
+const UPDATED_ISO = '2026-12-01';
+const published = 'December 1, 2026';
+const updated = 'December 1, 2026';
+const readingMinutes = 8;
+
+const TITLE = 'Mercedes S-Class Rental in Miami: What It Costs | Lussaro';
+const DESCRIPTION = `Mercedes S-Class rental in Miami: the ${fullLabel(s580)} is ${usd(s580.price)} a day, ${usd(weekQuote.rate)} a day for ${sevenDays}+ days. Taxes, delivery, deposit, miles and three bookings priced out.`;
+const waMessage = 'Hi, I read your Mercedes S-Class cost guide and want the Mercedes-Benz S580.';
+const wa = whatsappWith(waMessage, { car: s580.name, page: PATH });
+
+const testimonial = reviews.find((r) => r.name === 'demarcus king');
+
+const toc = [
+  { id: 'rate-ladder', label: 'The rate ladder' },
+  { id: 'three-bookings', label: 'Three bookings, priced out' },
+  { id: 'outside-the-rate', label: 'Costs outside the daily rate' },
+  { id: 'what-you-rent', label: 'What you are renting' },
+  { id: 'maybach', label: 'When the Maybach is worth it' },
+  { id: 'suv', label: 'When an SUV fits better' },
+  { id: 'how-to-book', label: 'How to book it' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const faqs = [
+  {
+    q: 'How much does it cost to rent a Mercedes S-Class in Miami?',
+    a: `The ${fullLabel(s580)} is ${usd(s580.price)} a day, ${usd(threeQuote.rate)} a day for ${threeDays}+ days, ${usd(fiveQuote.rate)} for ${fiveDays}+ and ${usd(weekQuote.rate)} for ${sevenDays}+. Add ${taxPct}% taxes and fees and a ${deposit.display} refundable deposit. ${deliveryLine} A one-day rental with Miami delivery comes to ${usd(dayQuote.total)} before extra miles.`,
+  },
+  {
+    q: 'How many miles come with an S-Class rental?',
+    a: `${perDay} miles a day, pooled across the rental. A ${sevenDays}-day booking includes ${weekQuote.miles} miles in total. Beyond that, extra miles are ${usd(mileage.overagePerMile)} each.`,
+  },
+  {
+    q: 'What do I need to rent a Mercedes S-Class?',
+    a: `You must be ${minimumAge} or older with a valid driver's license. ${insurance.summary}`,
+  },
+  {
+    q: 'Is the S580 the same car as the Maybach S580?',
+    a: `No. The ${fullLabel(maybach)} is a longer car built around the rear seats, at ${usd(maybach.price)} a day. The ${fullLabel(s580)} is ${usd(s580.price)} a day. Published 0-60 is ${s580.zeroToSixty} for the ${fullLabel(s580)} and ${maybach.zeroToSixty} for the Maybach.`,
+  },
+  {
+    q: 'Can you deliver the S580 to Miami International?',
+    a: miamiDeliveryLine,
+  },
+];
+
+const authorSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE}/about#robert`,
+  name: 'Robert Comella',
+  jobTitle: 'Founder',
+  url: `${SITE}/about`,
+  worksFor: { '@type': 'Organization', name: business.brandName, url: `${SITE}/` },
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Mercedes S-Class Rental in Miami: What It Costs and How It Works',
+  description: DESCRIPTION,
+  image: OG_IMAGE,
+  datePublished: PUBLISHED_ISO,
+  dateModified: UPDATED_ISO,
+  author: { '@id': `${SITE}/about#robert` },
+  publisher: {
+    '@type': 'Organization',
+    name: business.brandName,
+    logo: { '@type': 'ImageObject', url: `${SITE}/favicon.png` },
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLine)}`;
+const linkClass = 'text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]';
+const headerLink = 'text-white underline decoration-white/40 underline-offset-2 hover:decoration-white';
+---
+<Layout
+  title={TITLE}
+  description={DESCRIPTION}
+  image={OG_IMAGE}
+  type="article"
+  breadcrumbName="Mercedes S-Class rental"
+  schema={[articleSchema, authorSchema, faqSchema]}
+>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:text-black focus:px-5 focus:py-3 focus:rounded-full focus:font-semibold focus:ring-2 focus:ring-[#ff1516]"
+  >
+    Skip to content
+  </a>
+
+  <Nav />
+
+  <main id="main" tabindex="-1">
+    <header class="bg-[#0a0a0a] pt-28 md:pt-32 pb-12 md:pb-16">
+      <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+        <nav aria-label="Breadcrumb" class="mb-7">
+          <ol class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs text-white/50">
+            <li><a href="/" class="hover:text-white transition">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/blog" class="hover:text-white transition">Rental Guides</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-white/70">Mercedes S-Class rental</li>
+          </ol>
+        </nav>
+
+        <div class="lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-12 xl:gap-16">
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-1">
+            <p class="text-[#ff1516] tracking-[0.3em] uppercase text-xs mb-4">Guide</p>
+            <h1 class="font-display text-3xl md:text-[2.75rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
+              Mercedes S-Class Rental in Miami: What It Costs and How It Works
+            </h1>
+            <p class="text-white/65 text-base md:text-lg leading-relaxed mt-5">
+              The {fullLabel(s580)} daily rate, the longer-stay ladder, and what a real booking adds on top.
+            </p>
+            <nav aria-label="Related pages" class="mt-4 text-sm leading-relaxed">
+              <a href="/pricing" class={headerLink}>Pricing</a>
+              <span aria-hidden="true" class="text-white/35"> · </span>
+              <a href="/mercedes-s580-rental-miami" class={headerLink}>Mercedes-Benz S580 rental in Miami</a>
+            </nav>
+          </div>
+
+          <figure class="mt-8 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+            <img
+              src={heroSrc}
+              srcset={heroSrcSet}
+              sizes="(min-width: 1024px) 520px, 100vw"
+              width="760"
+              height="507"
+              alt={heroAlt}
+              fetchpriority="high"
+              decoding="async"
+              class="w-full h-auto rounded-2xl"
+            />
+            <figcaption class="text-white/50 text-xs mt-3 text-center lg:text-left">
+              {fullLabel(s580)}. The form below opens on this car, from {usd(s580.price)} a day.
+            </figcaption>
+          </figure>
+
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-2 lg:self-end">
+            <div class="mt-8 lg:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-white/60">
+              <span>By <a href="/about" class="text-white underline decoration-white/30 hover:decoration-white">Robert Comella</a>, founder</span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span><time datetime={PUBLISHED_ISO}>{published}</time> <span aria-hidden="true">·</span> Updated <time datetime={UPDATED_ISO}>{updated}</time></span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span>{readingMinutes} min read</span>
+            </div>
+
+            <div id="booking">
+              <BlogBookingCta car={s580.name} source={PAGE_URL} whatsappHref={wa} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <article>
+      <div class="bg-white text-[#0a0a0a] py-12 md:py-16">
+        <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+          <div class="not-prose mb-10 md:mb-14 rounded-2xl border border-[#e00e10]/20 bg-[#fff7f7] p-6 md:p-8 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] text-[#e00e10] font-semibold mb-3">Short answer</p>
+            <p class="text-lg leading-relaxed mb-4">
+              Miami has more valet stands than parking spaces, and every one of them sorts cars into two lines. The S-Class goes in the short one.
+            </p>
+            <p class="text-lg md:text-xl leading-relaxed">
+              <strong>
+                A Mercedes S-Class rental in Miami is the <a href="/cars/mercedes-s580" class={linkClass}>{fullLabel(s580)}</a>, at {usd(s580.price)} a day, {usd(threeQuote.rate)} a day for {threeDays}+ days, {usd(fiveQuote.rate)} for {fiveDays}+ and {usd(weekQuote.rate)} for {sevenDays}+. Add {taxPct}% taxes and fees, one Miami delivery at {usd(miami.fee)}, and a {deposit.display} refundable deposit. A one-day rental delivered in Miami comes to {usd(dayQuote.total)} before any extra miles.
+              </strong>
+            </p>
+            <p class="text-sm mt-6 leading-relaxed">
+              <span class="font-semibold">Jump to:</span>{' '}
+              <a href="#rate-ladder" class={linkClass}>The rate ladder</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#three-bookings" class={linkClass}>Three bookings, priced out</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#outside-the-rate" class={linkClass}>Costs outside the rate</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#what-you-rent" class={linkClass}>What you are renting</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#maybach" class={linkClass}>When the Maybach is worth it</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#suv" class={linkClass}>When an SUV fits better</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#faq" class={linkClass}>FAQ</a>
+            </p>
+          </div>
+
+          <div class="lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            <aside class="mb-10 lg:mb-0">
+              <nav aria-label="Table of contents" class="not-prose lg:sticky lg:top-28 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+                <h2 class="font-display text-base font-bold mb-3">On this page</h2>
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-2.5 text-sm">
+                  {toc.map((t, i) => (
+                    <li>
+                      <a href={`#${t.id}`} class="text-[#e00e10] hover:underline">
+                        <span class="text-black/60 tabular-nums mr-1">{i + 1}.</span>{t.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+
+            <div class="prose prose-neutral max-w-none prose-headings:font-display prose-headings:scroll-mt-28 prose-a:text-[#e00e10] prose-a:underline prose-a:decoration-[#e00e10]/40 prose-a:underline-offset-2 hover:prose-a:decoration-[#e00e10] prose-table:text-sm prose-h2:mt-12 prose-h2:pt-8 prose-h2:border-t prose-h2:border-black/10 first:prose-h2:mt-0 first:prose-h2:pt-0 first:prose-h2:border-0">
+
+        <h2 id="rate-ladder">The {fullLabel(s580)} rate ladder</h2>
+
+        <p>
+          A Mercedes S-Class rental search turns up several engines and two different cars that share the badge. This page prices one of them: our {fullLabel(s580)}, at the rates on the pricing page and the Mercedes-Benz S580 rental page, both linked above. If those pages and this post ever disagree, they win.
+        </p>
+        <p>
+          {onlyFloor ? `At ${usd(s580.price)} a day it is the lowest daily rate we publish, and the rate falls on its own as the booking gets longer.` : `The rate falls on its own as the booking gets longer.`} There is no code to ask for. Once the dates reach a tier, the calendar uses that day's rate.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Rental length</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Rate per day</th>
+                <th scope="col" class="py-2 font-semibold">Miles included</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bands.map((band) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">{band.label}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(perDayRate(s580, band.days))}</td>
+                  <td class="py-2">{perDay} a day{band.pooled ? ', pooled' : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Pooled means the miles add up and you spend them however you like. A {twoDays}-day rental carries {perDay * twoDays} miles in total. A {threeDays}-day rental carries {perDay * threeDays}. A {sevenDays}-day rental carries {perDay * sevenDays}. Only the total at return is counted, not the miles on any single day.
+        </p>
+        <p>
+          The drop is worth knowing before you shorten a trip to save money. {twoDays} days stay at {usd(s580.price)} a day, {usd(twoDaySub)} before tax. {threeDays} days move to {usd(threeQuote.rate)} a day, {usd(threeQuote.sub)} before tax. The {fiveDays}-day rate is {usd(fiveQuote.rate)}, and {sevenDays} days or more are {usd(weekQuote.rate)} a day, {usd(daySave)} under the one-day price.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={frontPhoto.src} srcset={frontPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={frontPhoto.width} height={frontPhoto.height} alt={frontPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {fullLabel(s580)} at {usd(s580.price)} a day, or {usd(weekQuote.rate)} a day once the booking reaches {sevenDays} days.</figcaption>
+        </figure>
+
+        <h2 id="three-bookings">Three bookings, priced out</h2>
+
+        <p>
+          The rate is the easy part. Here is what three common bookings cost, delivered in Miami, before the deposit and any extra miles. Tax is {taxPct}% of the rental subtotal, after the multi-day rate. Delivery is one Miami fee of {usd(miami.fee)}, added after tax. The deposit is not part of that base.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Booking</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Rental</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Taxes and fees ({taxPct}%)</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Delivery (Miami)</th>
+                <th scope="col" class="py-2 font-semibold">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bookings.map((row) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">{row.quote.days} {row.quote.days === 1 ? 'day' : 'days'} ({row.note})</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.sub)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.tax)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.delivery)}</td>
+                  <td class="py-2 whitespace-nowrap">{usd(row.quote.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The {sevenDays}-day booking is where the S-Class makes the most sense. You get {weekQuote.miles} miles, a car that looks right outside an office in Brickell, and a daily rate {usd(daySave)} below the one-day price. One Miami delivery barely moves that weekly number. The total is {usd(weekQuote.total)}, against {usd(dayQuote.total)} for a single day.
+        </p>
+        <p>
+          {deliveryLine} The three totals above use the Miami fee. A different zone changes that one line, not the daily rate.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={interiorPhoto.src} srcset={interiorPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={interiorPhoto.width} height={interiorPhoto.height} alt={interiorPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The cabin you are renting at {usd(weekQuote.rate)} a day on a {sevenDays}-day booking, with {weekQuote.miles} miles pooled across the week.</figcaption>
+        </figure>
+
+        <h2 id="outside-the-rate">The costs outside the daily rate</h2>
+
+        <p>
+          These are the lines people miss when they compare a headline rate with the number that actually gets confirmed. None of them should be a surprise at handover.
+        </p>
+        <ul>
+          <li><strong>Taxes and fees:</strong> {taxPct}% of the rental subtotal, after any multi-day rate. The deposit is not part of that base.</li>
+          <li><strong>Delivery:</strong> {deliveryLine} The handover point is agreed in your quote.</li>
+          <li><strong>Collection:</strong> {collection.summary}</li>
+          <li><strong>Deposit:</strong> {deposit.display}, refundable. {deposit.note}</li>
+          <li><strong>Insurance:</strong> {insurance.summary}</li>
+          <li><strong>Extra miles:</strong> {usd(mileage.overagePerMile)} a mile over the pooled allowance. A {sevenDays}-day rental includes {weekQuote.miles} miles. Drive {sampleDriven} and the extra {sampleExtra} miles are {usd(sampleOverage)}.</li>
+          <li><strong>Fuel, tolls and fines:</strong> not included in any rate. Many South Florida highways collect tolls electronically. <a href="https://www.sunpass.com/en/home/index.shtml" target="_blank" rel="noopener noreferrer">SunPass</a> explains how that system works.</li>
+          <li><strong>Cancellation:</strong> {cancellation.summary}</li>
+        </ul>
+        <p>
+          You must be {minimumAge} or older with a valid driver's license. The full fine print is on our <a href="/terms">rental terms</a> page.
+        </p>
+
+        <h2 id="what-you-rent">What you are actually renting</h2>
+
+        <p>
+          S-Class covers several engines, so it is worth knowing which one arrives. Ours is the {fullLabel(s580)}: {s580.drivetrain}, {s580.power} horsepower, and {toSixty(s580)} to 60. Mercedes-Benz lists the current lineup on its <a href="https://www.mbusa.com/en/vehicles/class/s-class/sedan" target="_blank" rel="noopener noreferrer">S-Class sedan page</a>.
+        </p>
+        <p>
+          When you compare S-Class rentals anywhere, ask three questions before the price: which engine it is, how many miles come with the day, and what the deposit is. A cheaper day rate with a short mileage allowance can cost more by Sunday. On this car the answers are the {s580.drivetrain.split('·').pop().trim()}, {perDay} miles a day pooled, and a {deposit.display} deposit.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={dashPhoto.src} srcset={dashPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={dashPhoto.width} height={dashPhoto.height} alt={dashPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The driver's view. {s580.power} horsepower, and {toSixty(s580)} to 60 when the on-ramp is short.</figcaption>
+        </figure>
+
+        <p>
+          On the road, the {fullLabel(s580)} does the one thing a Miami week asks of a car. It makes I-95 at 6 PM feel like someone else's problem. The cabin is quiet, the ride is soft, and the V8 is there when you need it. It is a car for people who would rather arrive composed than arrive loud.
+        </p>
+        <p>
+          It also suits a day that has to be taken seriously. A client lunch on Brickell Avenue, a hotel arrival on Collins Avenue, a wedding guest who has offered to drive the grandparents. The {fullLabel(s580)} covers all three without looking like it is trying.
+        </p>
+
+        <h2 id="maybach">When the {fullLabel(maybach)} is worth it</h2>
+
+        <p>
+          The {fullLabel(maybach)} is a different car, on a longer wheelbase, built around the back seat. It is {usd(maybach.price)} a day, against {usd(s580.price)} for the {fullLabel(s580)}. Published 0-60 is {maybach.zeroToSixty} for the Maybach and {s580.zeroToSixty} for the {fullLabel(s580)}. The Maybach's {sevenDays}+ rate is {usd(perDayRate(maybach, sevenDays))} a day, against {usd(weekQuote.rate)} for the S580.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={maybachPhoto.src} srcset={maybachPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={maybachPhoto.width} height={maybachPhoto.height} alt={maybachPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The back seat is the reason the {fullLabel(maybach)} is {usd(dayGap)} a day more than the {fullLabel(s580)}.</figcaption>
+        </figure>
+
+        <p>
+          If you are driving, take the {fullLabel(s580)} and keep the {usd(dayGap)} a day. At {threeDays} days the gap is {usd(threeGap)} a day. If the person who matters is riding in the back, the Maybach earns the difference. We cover the trade in <a href="/blog/mercedes-s580-vs-maybach-s580-rental-miami">Mercedes S580 vs Maybach S580: which to rent</a>, and the Maybach has its own page at <a href="/cars/mercedes-maybach-s580">Mercedes-Maybach S580 rental</a>.
+        </p>
+
+        <h2 id="suv">When an SUV fits the trip better</h2>
+
+        <p>
+          A sedan has a trunk, and a family arriving for a week has luggage. If the bags will not fit, the {fullLabel(gls)} at {usd(gls.price)} a day gives you the same badge with more room. {sameMaybachLadder ? `It publishes the same daily rate as the ${fullLabel(maybach)}, and the same ${sevenDays}+ rate of ${usd(perDayRate(gls, sevenDays))} a day.` : ''} If nobody wants to drive at all, <a href="/chauffeur-service-miami">chauffeur service</a> puts you in the {fullLabel(gls)} from {chauffeurHourly.display} an hour.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={glsPhoto.src} srcset={glsPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={glsPhoto.width} height={glsPhoto.height} alt={glsPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {fullLabel(gls)}, from {usd(gls.price)} a day, or {usd(perDayRate(gls, sevenDays))} a day at {sevenDays}+ days. Same badge, more room for a week's bags.</figcaption>
+        </figure>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold"><span class="sr-only">Item</span></th>
+                <th scope="col" class="py-2 pr-3 font-semibold">{fullLabel(s580)}</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">{fullLabel(maybach)}</th>
+                <th scope="col" class="py-2 font-semibold">{fullLabel(gls)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compareRows.map((row) => (
+                <tr class="border-b border-black/10">
+                  <th scope="row" class="py-2 pr-3 font-semibold text-left">{row.label}</th>
+                  <td class="py-2 pr-3">{row.s580}</td>
+                  <td class="py-2 pr-3">{row.maybach}</td>
+                  <td class="py-2">{row.gls}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="how-to-book">How to book it</h2>
+
+        <p>
+          Choose your dates in the form at the top of this page. The {fullLabel(s580)} is already selected, and you can still change the car. We confirm availability, then send a quote with the rate, taxes, delivery and collection in writing. {deliveryLine}
+        </p>
+        <p>
+          Hours are {hoursSummary}. {cancellation.summary} Book once the date is fixed.
+        </p>
+
+        <figure class="not-prose my-10 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+          <blockquote class="text-[#0a0a0a]/80 leading-relaxed">
+            <p>“{testimonial.text}”</p>
+          </blockquote>
+          <figcaption class="mt-4 text-sm text-[#0a0a0a]/60">
+            <span class="font-semibold text-[#0a0a0a]">{testimonial.name}</span> — Google review
+          </figcaption>
+        </figure>
+
+        <h2 id="faq">FAQ</h2>
+
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+
+        <p>
+          Tell us the dates and the address. If you are the one driving, we will say so when the {fullLabel(s580)} is the car we would hand you, and when the extra {usd(dayGap)} a day for the Maybach is the better spend.
+        </p>
+
+        <RelatedPosts currentSlug={SLUG} limit={1} />
+
+        <aside class="not-prose mt-12 rounded-2xl border border-black/10 bg-[#fafafa] p-6 flex flex-col sm:flex-row gap-5">
+          <img src="/favicon-96.png" width="64" height="64" alt="" aria-hidden="true"
+               loading="lazy" decoding="async"
+               class="w-16 h-16 rounded-full shrink-0 object-cover ring-1 ring-black/10" />
+          <div>
+            <p class="font-display font-bold text-lg">Robert Comella</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-1">Founder, {business.brandName}</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-3 leading-relaxed">
+              Robert founded Lussaro Collection in Miami and runs it hands-on — he answers the phone,
+              screens the renters and hands over the keys himself. The fleet started with a single
+              Mercedes-Maybach GLS 600 bought with his own savings. Every price, deposit and fee
+              quoted here is one he sets and honors personally.
+            </p>
+          </div>
+        </aside>
+
+        <aside class="not-prose mt-8 rounded-2xl border border-black/10 p-6">
+          <h2 class="font-display text-lg font-bold">Lussaro Collection</h2>
+          <dl class="mt-4 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt class="font-semibold">Address</dt>
+              <dd class="text-[#0a0a0a]/70">{addressLine}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Hours</dt>
+              <dd class="text-[#0a0a0a]/70">{hoursSummary}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Phone</dt>
+              <dd><a href={telHref} data-cta="blog_nap" class="text-[#e00e10] hover:underline">{business.phoneDisplay}</a></dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Delivery area</dt>
+              <dd class="text-[#0a0a0a]/70">{deliveryLine}</dd>
+            </div>
+          </dl>
+          <p class="mt-5">
+            <a href={mapLink} target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 min-h-[48px] text-sm text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]">
+              Open {addressLine} in Google Maps
+            </a>
+          </p>
+        </aside>
+
+        <p class="not-prose mt-10 text-center">
+          <a href="#main" class="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm text-[#0a0a0a]/60 hover:text-[#e00e10] transition">
+            <span aria-hidden="true">↑</span> Back to top
+          </a>
+        </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <CtaBand
+    title={'The S580, with the total in writing. <span class="text-[#ff1516]">Check the dates</span>'}
+    subtitle={deliveryLine}
+    message={waMessage}
+    car={s580.name}
+    quoteHref="#booking"
+    quoteLabel="Check dates"
+  />
+  <StickyMobileCta message={waMessage} car={s580.name} />
+</Layout>
