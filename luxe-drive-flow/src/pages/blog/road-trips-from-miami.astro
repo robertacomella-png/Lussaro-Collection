@@ -1,0 +1,729 @@
+---
+// Road trips from Miami. Route guide on template.astro, not the comparison
+// template. Every rate, tax, delivery fee, deposit and mile renders from
+// fleet.js, cars.js, rental-terms.js and neighborhood-content.js. Distances
+// stay the draft's approximate road miles. The hero is the Brickell side-profile
+// Urus. The source is 960px wide, so the ladder stops at 960 and does not upscale.
+
+// KEYWORD CLUSTER — must match the entry in /used-keywords.md
+//   PRIMARY:    road trips from miami
+//   SECONDARY:  miami road trip,
+//               day trips from miami by car,
+//               key west road trip from miami,
+//               everglades road trip from miami
+//   /blog/rent-a-lamborghini-for-a-day-miami keeps the in-city drives.
+
+import Layout from '@/layouts/Layout.astro';
+import Nav from '@/components/site/Nav.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import StickyMobileCta from '@/components/site/StickyMobileCta.astro';
+import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
+import { altFor } from '@/data/image-alt';
+import { cars } from '@/data/cars';
+import { publicName } from '@/lib/hub';
+import { reviews } from '@/data/reviews';
+import { business, whatsappWith, addressLine, hoursSummary } from '@/data/business';
+import { rentalTerms, rateForDays } from '@/data/rental-terms';
+import { downtownDeliveryEachWay } from '@/data/neighborhood-content';
+
+const bySlug = (s) => cars.find((c) => c.slug === s);
+const porsche = bySlug('porsche-911-turbo-s');
+const urus = bySlug('lamborghini-urus');
+const g63 = bySlug('mercedes-amg-g63');
+const cullinan = bySlug('rolls-royce-cullinan');
+const gls = bySlug('mercedes-maybach-gls-600');
+
+if (porsche?.name !== '911 Turbo S Cabriolet' || porsche?.id !== 11) {
+  throw new Error(`Blog CTA car must be fleet.js "911 Turbo S Cabriolet" id 11. Got ${porsche?.name} id ${porsche?.id}.`);
+}
+
+const { deposit, mileage, taxesAndFeesRate, delivery, collection, insurance } = rentalTerms;
+const perDay = mileage.includedPerDay;
+const taxPct = Math.round(taxesAndFeesRate * 100);
+const miami = delivery.find((d) => d.area === 'Miami');
+const fll = delivery.find((d) => d.area === 'Fort Lauderdale');
+const downtown = downtownDeliveryEachWay;
+const tiers = porsche.discountTiers;
+const threeDays = tiers[0].days;
+const fiveDays = tiers[1].days;
+
+const money = (n) => Math.round(Number(n) * 100) / 100;
+const usd = (n) => {
+  const cents = Math.round(Number(n) * 100);
+  const hasCents = cents % 100 !== 0;
+  return (cents / 100).toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+};
+// Local to this post. Live /pricing/ and the G63 page say Mercedes-Benz G63.
+const nameOf = (c) => (c.slug === 'mercedes-amg-g63' ? 'Mercedes-Benz G63' : publicName(c));
+const perDayRate = (car, days) =>
+  days >= car.discountTiers[0].days
+    ? rateForDays(car.price, days, car.discountTiers).perDay
+    : car.price;
+const milesFor = (days) => perDay * days;
+const quote = (car, days, extraMiles = 0) => {
+  const rate = perDayRate(car, days);
+  const sub = money(rate * days);
+  const tax = money(sub * taxesAndFeesRate);
+  const overage = money(extraMiles * mileage.overagePerMile);
+  return {
+    days,
+    rate,
+    sub,
+    tax,
+    overage,
+    extraMiles,
+    delivery: miami.fee,
+    total: money(sub + tax + miami.fee),
+    withMiles: money(sub + tax + miami.fee + overage),
+    miles: milesFor(days),
+  };
+};
+const toSixty = (c) => c.zeroToSixty.replace(/s$/, ' seconds');
+const sameMoneyMiles = (car) => {
+  const rate = perDayRate(car, threeDays);
+  if (rate % mileage.overagePerMile !== 0) {
+    throw new Error(`Extra-day miles are not a whole number for ${car.name}.`);
+  }
+  return rate / mileage.overagePerMile;
+};
+
+const roadCars = [porsche, urus, g63, cullinan, gls];
+const sameDeposit = roadCars.every((c) => c.deposit.amount === deposit.amount);
+const dayGap = porsche.price - urus.price;
+
+// Approximate road miles from the draft. Not a fleet figure. The dollar
+// amounts that use them are computed from the allowance and the overage rate.
+const keyLargoExampleMiles = 130;
+const keyLargoOver = keyLargoExampleMiles - perDay;
+const palmRoundMiles = 140;
+const palmOver = palmRoundMiles - perDay;
+const keyWestOneWay = '163–165';
+const keyWestDays = 4;
+const naplesOverLow = 15;
+const naplesOverHigh = 20;
+const naplesOverLowCost = naplesOverLow * mileage.overagePerMile;
+const naplesOverHighCost = naplesOverHigh * mileage.overagePerMile;
+const longDayExample = 240;
+if (keyLargoOver <= 0 || palmOver <= 0) {
+  throw new Error('A stated round trip now fits inside one day. Rewrite that example.');
+}
+
+const everglades = quote(porsche, 1);
+const keyLargo = quote(porsche, 1, keyLargoOver);
+const keyWest = quote(urus, keyWestDays);
+const twoDaySub = money(porsche.price * (threeDays - 1));
+const threeDaySub = money(perDayRate(porsche, threeDays) * threeDays);
+const thirdDayMarginal = money(threeDaySub - twoDaySub);
+const threePool = milesFor(threeDays);
+
+const miamiDeliveryLine = `Delivery is ${miami.display} each way in Miami, including Miami International, Brickell and South Beach.`;
+const deliveryLine = `${miamiDeliveryLine} Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale is ${fll.display} each way.`;
+
+const mileRows = [porsche, urus, g63].map((car) => ({
+  car,
+  day: perDayRate(car, threeDays),
+  miles: sameMoneyMiles(car),
+}));
+const rateRows = roadCars.map((car) => ({
+  car,
+  daily: car.price,
+  three: perDayRate(car, threeDays),
+  five: perDayRate(car, fiveDays),
+}));
+const fit = {
+  'porsche-911-turbo-s': 'Two people, roof down, Everglades to Naples',
+  'lamborghini-urus': 'Four people and bags, Key West',
+  'mercedes-amg-g63': 'The group trip on a budget',
+  'rolls-royce-cullinan': 'Palm Beach, arriving properly',
+  'mercedes-maybach-gls-600': 'Passengers who want the back seat',
+};
+
+const trips = [
+  ['Everglades, Shark Valley', '35–40 mi', '70–80 mi', '1', nameOf(porsche)],
+  ['Key Largo', '60–66 mi', '120–130 mi', '1, plus a few extra miles', nameOf(porsche)],
+  ['Palm Beach', '70 mi', '140 mi', '1 with extra miles, or 2', nameOf(porsche)],
+  ['Naples, on the Tamiami Trail', '107–108 mi', 'about 215 mi', '3', `${nameOf(porsche)} or ${nameOf(urus)}`],
+  ['Key West', 'about 163–165 mi', 'about 325–330 mi', '3 at minimum, 4 better', `${nameOf(urus)} or ${nameOf(g63)}`],
+];
+
+const worked = [
+  { label: 'Everglades day, one day', quote: everglades, note: 'Inside the one-day pool' },
+  { label: `Key Largo day, ${keyLargo.extraMiles} miles over`, quote: keyLargo, note: 'One day, plus the overrun' },
+  { label: `Key West, ${keyWest.days} days`, quote: keyWest, note: `${keyWest.miles} miles in the pool` },
+];
+
+const SITE = 'https://www.lussarocollection.com';
+const SLUG = 'road-trips-from-miami';
+const PATH = `/blog/${SLUG}`;
+const PAGE_URL = `${SITE}${PATH}`;
+
+const HERO_KEY = '/gallery/lamborghini-urus-rental-miami-brickell-side-profile.jpg';
+const heroSrc = `/blog/${SLUG}-hero-760.webp`;
+const heroSrcSet = [560, 760, 800, 960].map((w) => `/blog/${SLUG}-hero-${w}.webp ${w}w`).join(', ');
+const heroAlt = altFor(HERO_KEY);
+
+const photo = (name, key, large, height, small) => ({
+  src: `/blog/${SLUG}-${name}-${large}.webp`,
+  srcSet: small
+    ? `/blog/${SLUG}-${name}-${small}.webp ${small}w, /blog/${SLUG}-${name}-${large}.webp ${large}w`
+    : `/blog/${SLUG}-${name}-${large}.webp ${large}w`,
+  width: large,
+  height,
+  alt: altFor(key).replaceAll('Mercedes-AMG G63', 'Mercedes-Benz G63'),
+});
+const sidePhoto = photo('side', '/cars/porsche-911-turbo-s-cabriolet-rental-miami-side-profile.jpg', 1000, 667, 700);
+const cockpitPhoto = photo('cockpit', '/cars/porsche-911-turbo-s-cabriolet-rental-miami-cockpit.jpg', 540, 360, null);
+const bayfrontPhoto = photo('bayfront', '/gallery/lamborghini-urus-rental-miami-bayfront-rear-quarter.jpg', 960, 1280, 700);
+const g63Photo = photo('g63', '/cars/mercedes-amg-g63-rental-miami-front-quarter.jpg', 1000, 661, 700);
+const frontPhoto = photo('front', '/cars/porsche-911-turbo-s-cabriolet-rental-miami-front-quarter.jpg', 1000, 667, 700);
+const interiorPhoto = photo('interior', '/gallery/lamborghini-urus-rental-miami-quilted-interior.jpg', 960, 1280, 700);
+
+const OG_IMAGE = `${SITE}/og/${SLUG}.jpg`;
+
+const PUBLISHED_ISO = '2026-12-02';
+const UPDATED_ISO = '2026-12-02';
+const published = 'December 2, 2026';
+const updated = 'December 2, 2026';
+const readingMinutes = 10;
+
+const TITLE = 'Road Trips From Miami: Miles, Costs and Cars | Lussaro';
+const DESCRIPTION = `Road trips from Miami, priced out by the mile: Everglades, Key Largo, Key West, Palm Beach and Naples, with ${perDay} pooled miles a day and ${usd(mileage.overagePerMile)} per extra mile.`;
+if (TITLE.length < 50 || TITLE.length > 60 || TITLE.includes("'") || TITLE.includes('\u2019')) {
+  throw new Error(`Title tag is ${TITLE.length} characters.`);
+}
+if (DESCRIPTION.length < 150 || DESCRIPTION.length > 160) {
+  throw new Error(`Meta description is ${DESCRIPTION.length} characters.`);
+}
+
+const waMessage = 'Hi, I read your road trips from Miami guide and want the Porsche 911 Turbo S Cabriolet.';
+const wa = whatsappWith(waMessage, { car: porsche.name, page: PATH });
+
+const testimonial = reviews.find((r) => r.name === 'demarcus king');
+if (!testimonial || /[a-z]!/.test(testimonial.text)) {
+  throw new Error('The road-trip post needs the demarcus king review, with no exclamation mark.');
+}
+
+const toc = [
+  { id: 'five-trips', label: 'The five trips' },
+  { id: 'miles', label: 'How the miles work' },
+  { id: 'which-car', label: 'Which car for which trip' },
+  { id: 'priced-out', label: 'Three trips, priced out' },
+  { id: 'before-you-leave', label: 'Before you leave' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const faqs = [
+  {
+    q: 'What is the best road trip from Miami for one day?',
+    a: `The Everglades via the Tamiami Trail. The round trip is about 70 to 80 miles, inside a single day's ${perDay} miles. Key Largo is the other one-day option. A ${keyLargoExampleMiles}-mile day is ${keyLargo.extraMiles} miles over, which is ${usd(keyLargo.overage)} at ${usd(mileage.overagePerMile)} a mile.`,
+  },
+  {
+    q: 'Can I drive a rental car from Miami to Key West?',
+    a: `Yes. The round trip is about 325 to 330 miles. A ${threeDays}-day rental includes ${threePool} miles, so that drive sits about 20 to 30 miles past the pool. ${keyWestDays} days include ${keyWest.miles} miles, which covers the highway and leaves time in Key West. Miles past the pool are ${usd(mileage.overagePerMile)} each.`,
+  },
+  {
+    q: 'Are the 100 miles a day a daily cap?',
+    a: `No. ${perDay} miles a day are pooled across the rental. ${threeDays} days give you ${threePool} miles to use however you like, and only the total at return is counted. A long day followed by quiet days costs nothing extra while the total stays inside the pool.`,
+  },
+  {
+    q: 'Which car is best for a Florida Keys road trip?',
+    a: `For two, the ${nameOf(porsche)}. For four with luggage, the ${nameOf(urus)} at ${usd(perDayRate(urus, threeDays))} a day for ${threeDays}+ days, or the ${nameOf(g63)} at ${usd(perDayRate(g63, threeDays))}. The ${nameOf(porsche)} is a ${porsche.seatsNote}, so the rear seats suit soft bags rather than adults for that many miles.`,
+  },
+  {
+    q: 'How do I book a road trip car?',
+    a: `Use the booking form at the top of this page. The ${nameOf(porsche)} is already selected, and you can change the car. We confirm the dates, the delivery address and the total in your quote. ${deliveryLine}`,
+  },
+];
+
+const authorSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE}/about#robert`,
+  name: 'Robert Comella',
+  jobTitle: 'Founder',
+  url: `${SITE}/about`,
+  worksFor: { '@type': 'Organization', name: business.brandName, url: `${SITE}/` },
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Road Trips From Miami: Five Drives, Priced Out by the Mile',
+  description: DESCRIPTION,
+  image: OG_IMAGE,
+  datePublished: PUBLISHED_ISO,
+  dateModified: UPDATED_ISO,
+  author: { '@id': `${SITE}/about#robert` },
+  publisher: {
+    '@type': 'Organization',
+    name: business.brandName,
+    logo: { '@type': 'ImageObject', url: `${SITE}/favicon.png` },
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const linkClass = 'text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]';
+const ctaTitle = `The ${nameOf(porsche)}, with the total in writing. <span class="text-[#ff1516]">Check the dates</span>`;
+const longDaySentence = longDayExample <= threePool
+  ? `A ${longDayExample}-mile day followed by two quiet days costs nothing extra, because the pool is ${threePool} miles and the quiet days do not reset it.`
+  : 'Only the total at return is counted.';
+const urusGapSentence = dayGap > 0
+  ? `It is ${usd(dayGap)} a day less than the ${nameOf(porsche)} on a single day, and on a Keys trip with luggage it is simply the right tool.`
+  : 'On a Keys trip with luggage it is simply the right tool.';
+const depositSentence = sameDeposit
+  ? `The deposit on each of these cars is a refundable ${deposit.display}.`
+  : 'Deposits are listed with each car on the pricing page.';
+---
+<Layout
+  title={TITLE}
+  description={DESCRIPTION}
+  image={OG_IMAGE}
+  type="article"
+  breadcrumbName="Road trips from Miami"
+  schema={[articleSchema, authorSchema, faqSchema]}
+>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:text-black focus:px-5 focus:py-3 focus:rounded-full focus:font-semibold focus:ring-2 focus:ring-[#ff1516]"
+  >
+    Skip to content
+  </a>
+
+  <Nav />
+
+  <main id="main" tabindex="-1">
+    <header class="bg-[#0a0a0a] pt-28 md:pt-32 pb-12 md:pb-16">
+      <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+        <nav aria-label="Breadcrumb" class="mb-7">
+          <ol class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs text-white/50">
+            <li><a href="/" class="hover:text-white transition">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/blog" class="hover:text-white transition">Rental Guides</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-white/70">Road trips from Miami</li>
+          </ol>
+        </nav>
+
+        <div class="lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-12 xl:gap-16">
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-1">
+            <p class="text-[#ff1516] tracking-[0.3em] uppercase text-xs mb-4">Guide</p>
+            <h1 class="font-display text-3xl md:text-[2.75rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
+              Road Trips From Miami: Five Drives, Priced Out by the Mile
+            </h1>
+            <p class="text-white/65 text-base md:text-lg leading-relaxed mt-5">
+              Five drives out of the city, with the miles, the days, and the car that fits each one.
+            </p>
+          </div>
+
+          <figure class="mt-8 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+            <img
+              src={heroSrc}
+              srcset={heroSrcSet}
+              sizes="(min-width: 1024px) 520px, 100vw"
+              width="760"
+              height="507"
+              alt={heroAlt}
+              fetchpriority="high"
+              decoding="async"
+              class="w-full h-auto rounded-2xl"
+            />
+            <figcaption class="text-white/50 text-xs mt-3 text-center lg:text-left">
+              {nameOf(urus)} on the Brickell waterfront. The form below opens on the {nameOf(porsche)}, from {usd(porsche.price)} a day.
+            </figcaption>
+          </figure>
+
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-2 lg:self-end">
+            <div class="mt-8 lg:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-white/60">
+              <span>By <a href="/about" class="text-white underline decoration-white/30 hover:decoration-white">Robert Comella</a>, founder</span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span><time datetime={PUBLISHED_ISO}>{published}</time> <span aria-hidden="true">·</span> Updated <time datetime={UPDATED_ISO}>{updated}</time></span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span>{readingMinutes} min read</span>
+            </div>
+
+            <div id="booking">
+              <BlogBookingCta car={porsche.name} source={PAGE_URL} whatsappHref={wa} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <article>
+      <div class="bg-white text-[#0a0a0a] py-12 md:py-16">
+        <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+          <div class="not-prose mb-10 md:mb-14 rounded-2xl border border-[#e00e10]/20 bg-[#fff7f7] p-6 md:p-8 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] text-[#e00e10] font-semibold mb-3">Short answer</p>
+            <p class="text-lg leading-relaxed mb-4">
+              Miami traffic has convinced a lot of people the city is an island. It isn't. Point the car west or south and the skyline is gone in half a tank.
+            </p>
+            <p class="text-lg md:text-xl leading-relaxed">
+              <strong>
+                For two people, the best car for road trips from Miami is the {nameOf(porsche)}: {usd(porsche.price)} a day, {usd(perDayRate(porsche, threeDays))} a day for {threeDays}+ days. For four people and real luggage, the {nameOf(urus)} at {usd(urus.price)} a day, {usd(perDayRate(urus, threeDays))} for {threeDays}+, or the {nameOf(g63)} at {usd(g63.price)}, {usd(perDayRate(g63, threeDays))} for {threeDays}+. Every rental includes {perDay} miles a day, pooled across the trip, and each mile past that is {usd(mileage.overagePerMile)}. The Everglades fits in one day. Key West needs at least three.
+              </strong>
+            </p>
+            <p class="text-sm mt-6 leading-relaxed">
+              <span class="font-semibold">On this page:</span>{' '}
+              <a href="#five-trips" class={linkClass}>The five trips</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#miles" class={linkClass}>How the miles work</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#which-car" class={linkClass}>Which car for which trip</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#priced-out" class={linkClass}>Three trips, priced out</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#before-you-leave" class={linkClass}>Before you leave</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#faq" class={linkClass}>FAQ</a>
+            </p>
+          </div>
+
+          <div class="lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            <aside class="mb-10 lg:mb-0">
+              <nav aria-label="Table of contents" class="not-prose lg:sticky lg:top-28 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+                <h2 class="font-display text-base font-bold mb-3">On this page</h2>
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-2.5 text-sm">
+                  {toc.map((t, i) => (
+                    <li>
+                      <a href={`#${t.id}`} class="text-[#e00e10] hover:underline">
+                        <span class="text-black/60 tabular-nums mr-1">{i + 1}.</span>{t.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+
+            <div class="prose prose-neutral max-w-none prose-headings:font-display prose-headings:scroll-mt-28 prose-a:text-[#e00e10] prose-a:underline prose-a:decoration-[#e00e10]/40 prose-a:underline-offset-2 hover:prose-a:decoration-[#e00e10] prose-table:text-sm prose-h2:mt-12 prose-h2:pt-8 prose-h2:border-t prose-h2:border-black/10 first:prose-h2:mt-0 first:prose-h2:pt-0 first:prose-h2:border-0">
+
+        <h2 id="five-trips">The five trips at a glance</h2>
+
+        <p>
+          Distances are approximate road miles from downtown Miami, one way. None of them is a drive time. The day column is the booking that fits the round trip against a pool of {perDay} miles a day. The pick is the car that fits the people, not a ranking of the road.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Trip</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">About, one way</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Round trip</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Days that cover it</th>
+                <th scope="col" class="py-2 font-semibold">Our pick</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trips.map((row) => (
+                <tr class="border-b border-black/10">
+                  {row.map((cell) => (
+                    <td class="py-2 pr-3">{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="not-prose my-10">
+          <img src={sidePhoto.src} srcset={sidePhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={sidePhoto.width} height={sidePhoto.height} alt={sidePhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {nameOf(porsche)} at {usd(porsche.price)} a day, or {usd(perDayRate(porsche, threeDays))} a day once the booking reaches {threeDays} days. Roof down is the point of leaving the city.</figcaption>
+        </figure>
+
+        <h3>1. The Everglades via the Tamiami Trail</h3>
+        <p>
+          The Tamiami Trail starts as Calle Ocho in Little Havana and keeps going west until the city simply stops and the view turns to sawgrass on both sides. <a href="https://www.nps.gov/ever/planyourvisit/shark-valley-tamiami.htm" target="_blank" rel="noopener noreferrer">Shark Valley</a>, the Everglades National Park entrance on the Trail, is the natural turnaround. It is the easiest road trip on this list and the only one that leaves room in a single day's {perDay} miles for dinner on Miami Beach afterward. The round trip is about 70 to 80 miles, so the overage rate never comes into it.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={cockpitPhoto.src} srcset={cockpitPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={cockpitPhoto.width} height={cockpitPhoto.height} alt={cockpitPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">{porsche.power} hp and {toSixty(porsche)} to 60, in a car whose round trip to Shark Valley sits inside {perDay} miles.</figcaption>
+        </figure>
+
+        <h3>2. Key Largo</h3>
+        <p>
+          Take the Turnpike south to US-1 and the first of the Keys arrives with the first stretch of open water. Key Largo is a lunch trip in the {nameOf(porsche)} with the roof down. The round trip runs slightly past {perDay} miles. A {keyLargoExampleMiles}-mile day is {keyLargo.extraMiles} miles over, which is {usd(keyLargo.overage)} at the overage rate. That is the whole penalty, and it is priced out below.
+        </p>
+
+        <h3>3. Palm Beach</h3>
+        <p>
+          North on I-95, or slower and prettier on A1A through <a href="/exotic-car-rental-fort-lauderdale">Fort Lauderdale</a> and the beach towns above it. Worth Avenue is the destination, and it is the one place on this list where the car will not be the most expensive thing on the street. A round trip of about {palmRoundMiles} miles is {palmOver} miles past a one-day pool, or {usd(palmOver * mileage.overagePerMile)} at {usd(mileage.overagePerMile)} a mile. A second day, still at the one-day rate, adds {usd(porsche.price)} to the rental before tax. Pay the miles unless you want the night there.
+        </p>
+        <p>
+          {deliveryLine}
+        </p>
+
+        <h3>4. Naples</h3>
+        <p>
+          Stay on the Tamiami Trail (US-41) past Shark Valley and it crosses the Everglades to downtown Naples. From Brickell that is about 107 to 108 miles one way, about 215 miles round trip. I-75 is longer. Book three days. Three days put {milesFor(threeDays)} miles in the pool, which covers that round trip. Two days are {milesFor(2)} miles, roughly {naplesOverLow} to {naplesOverHigh} miles past the pool, {usd(naplesOverLowCost)} to {usd(naplesOverHighCost)} at {usd(mileage.overagePerMile)} a mile. The {nameOf(porsche)} still works for two. If the bags are real, take the {nameOf(urus)}.
+        </p>
+
+        <h3>5. Key West</h3>
+        <p>
+          The <a href="https://en.wikipedia.org/wiki/Overseas_Highway" target="_blank" rel="noopener noreferrer">Overseas Highway</a> is the road trip Miami is known for: US-1 hopping island to island over the water, about {keyWestOneWay} miles end to end from downtown. It is also the easiest one to underbook. A round trip of about 325 to 330 miles sits about 20 to 30 miles past a {threeDays}-day pool of {threePool} miles. Three days gets you there and back with that overrun and very little time on the island. {keyWestDays} days put {keyWest.miles} miles in the pool.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={bayfrontPhoto.src} srcset={bayfrontPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={bayfrontPhoto.width} height={bayfrontPhoto.height} alt={bayfrontPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {nameOf(urus)}, {usd(perDayRate(urus, threeDays))} a day for {threeDays}+ days. Four of those days are {keyWest.miles} miles, which is the Key West booking.</figcaption>
+        </figure>
+
+        <p>
+          <strong>Our view:</strong> Key West in {threeDays} days is a lot of driving and very little Key West. Book {keyWestDays}. At the {threeDays}+ day rate the fourth {nameOf(urus)} day is {usd(keyWest.rate)}, and it brings the allowance to {keyWest.miles} miles, so the drive home is not a race against a mileage count.
+        </p>
+        <p>
+          For drives inside the city, such as the Rickenbacker Causeway and Collins Avenue, see our <a href="/blog/rent-a-lamborghini-for-a-day-miami">one-day Lamborghini guide</a>. Those routes belong in a {perDay}-mile day. This page is the trips that leave town.
+        </p>
+
+        <h2 id="miles">How the miles work</h2>
+        <p>
+          Each day of the rental adds {perDay} miles to one pool. A {threeDays}-day rental is {threePool} miles, used however you like, and only the total at return counts. That matters on a road trip. {longDaySentence} Past the pool, every mile is {usd(mileage.overagePerMile)}.
+        </p>
+        <p>
+          So the real question on a short overrun is whether to pay the miles or add a day. The table uses the {threeDays}+ rate, which is the rate you are already on once the booking has reached that tier. Divide that rate by {usd(mileage.overagePerMile)} and you get the miles an extra day would buy.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Car</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Extra day at the {threeDays}+ rate</th>
+                <th scope="col" class="py-2 font-semibold">Same money in extra miles</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mileRows.map((row) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">{nameOf(row.car)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.day)}</td>
+                  <td class="py-2">{row.miles} miles</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Below those numbers, pay the miles. Above them, add the day. On a one-day rental the second day is charged at the full daily rate, {usd(porsche.price)} on the {nameOf(porsche)} before tax, so a {usd(keyLargo.overage)} overrun is the cheaper choice by a wide margin. A two-day rental that becomes three does not add one more day at that same daily rate. Every day moves to the {threeDays}+ rate. On the {nameOf(porsche)}, {threeDays - 1} days are {usd(twoDaySub)} before tax and {threeDays} days are {usd(threeDaySub)}. The third day adds {usd(thirdDayMarginal)}, which is still far more than a handful of miles at {usd(mileage.overagePerMile)}.
+        </p>
+
+        <h2 id="which-car">Which car for which trip</h2>
+
+        <figure class="not-prose my-10">
+          <img src={g63Photo.src} srcset={g63Photo.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={g63Photo.width} height={g63Photo.height} alt={g63Photo.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {nameOf(g63)} at {usd(g63.price)} a day, or {usd(perDayRate(g63, threeDays))} a day for {threeDays}+ days. The group car when the {nameOf(urus)} is more than the trip needs.</figcaption>
+        </figure>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Car</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">1 day</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">{threeDays}+ days</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">{fiveDays}+ days</th>
+                <th scope="col" class="py-2 font-semibold">Best road trip</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rateRows.map((row) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">
+                    {row.car.slug === 'porsche-911-turbo-s' && <a href="/porsche-911-turbo-s-rental-miami" class={linkClass}>{nameOf(row.car)}</a>}
+                    {row.car.slug === 'lamborghini-urus' && <a href="/lamborghini-urus-rental-miami" class={linkClass}>{nameOf(row.car)}</a>}
+                    {row.car.slug === 'mercedes-amg-g63' && <a href="/g-wagon-rental-miami" class={linkClass}>{nameOf(row.car)}</a>}
+                    {row.car.slug !== 'porsche-911-turbo-s' && row.car.slug !== 'lamborghini-urus' && row.car.slug !== 'mercedes-amg-g63' && nameOf(row.car)}
+                  </td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.daily)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.three)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.five)}</td>
+                  <td class="py-2">{fit[row.car.slug]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The {nameOf(porsche)} is the driver's pick. {porsche.power} hp, {porsche.drivetrain}, and {toSixty(porsche)} to 60, with a roof that folds away for the Overseas Highway. The cabin is a {porsche.seatsNote}, so treat it as a car for two with soft bags. The {fiveDays}+ rate is {usd(perDayRate(porsche, fiveDays))} a day if the trip runs that long. It is the right car from the Everglades through Naples when two people are going and the luggage is soft.
+        </p>
+        <p>
+          The {nameOf(urus)} is the better call for four. {urusGapSentence} The {threeDays}+ rate is {usd(perDayRate(urus, threeDays))} a day, and the {fiveDays}+ rate is {usd(perDayRate(urus, fiveDays))}. That is the car in the {keyWestDays}-day total below.
+        </p>
+        <p>
+          The {nameOf(g63)} is the one we would point a group of friends to. At {usd(perDayRate(g63, threeDays))} a day for {threeDays}+ days it does Key West for four with room for bags, in something people will photograph. The one-day rate is {usd(g63.price)}, and {fiveDays}+ days are {usd(perDayRate(g63, fiveDays))} a day. Choose it when the {nameOf(urus)} is more car than the group is paying for.
+        </p>
+        <p>
+          The {nameOf(cullinan)} matches the {nameOf(porsche)} on the published ladder, {usd(cullinan.price)} a day and {usd(perDayRate(cullinan, threeDays))} for {threeDays}+ days, and it is the Palm Beach arrival. The {nameOf(gls)} is {usd(gls.price)} a day, {usd(perDayRate(gls, threeDays))} for {threeDays}+, for passengers who want the back seat rather than the wheel. {depositSentence} {deposit.note}
+        </p>
+
+        <h2 id="priced-out">Three trips, priced out</h2>
+
+        <figure class="not-prose my-10">
+          <img src={frontPhoto.src} srcset={frontPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={frontPhoto.width} height={frontPhoto.height} alt={frontPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {nameOf(porsche)}, the car the one-day totals use. Tax is {taxPct}% of the rental. The delivery line in each total is one Miami fee of {usd(miami.fee)}.</figcaption>
+        </figure>
+
+        <p>
+          All figures use the live rates, {taxPct}% taxes and fees on the rental, and one delivery to a Miami address at {usd(miami.fee)}. Tax is calculated on the rental subtotal after the multi-day rate. Delivery is added after tax. The deposit is not part of that base. Fuel, tolls and fines are not in the rate.
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Trip</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Rental</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Taxes and fees ({taxPct}%)</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Delivery (Miami)</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Extra miles</th>
+                <th scope="col" class="py-2 font-semibold">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {worked.map((row) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">{row.label}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.sub)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.tax)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.delivery)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.quote.overage)}</td>
+                  <td class="py-2 whitespace-nowrap">{usd(row.quote.withMiles)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>Everglades day, {nameOf(porsche)}, one day.</strong> {usd(everglades.sub)} plus {usd(everglades.tax)} in taxes and fees, plus {usd(everglades.delivery)} delivery: <strong>{usd(everglades.total)}</strong>. The round trip sits inside {perDay} miles, so the extra-miles column is {usd(everglades.overage)}.
+        </p>
+        <p>
+          <strong>Key Largo day, {nameOf(porsche)}, one day.</strong> The same {usd(everglades.total)}, plus the overrun. A {keyLargoExampleMiles}-mile day is {keyLargo.extraMiles} miles over, so <strong>{usd(keyLargo.overage)}</strong>. The day with the overrun comes to {usd(keyLargo.withMiles)}. A second day would add {usd(porsche.price)} to the rental before tax. Pay the miles.
+        </p>
+        <p>
+          <strong>Key West, {nameOf(urus)}, {keyWest.days} days.</strong> {keyWest.days} × {usd(keyWest.rate)} = {usd(keyWest.sub)}, plus {usd(keyWest.tax)} in taxes and fees, plus {usd(keyWest.delivery)} delivery: <strong>{usd(keyWest.total)}</strong>, with {keyWest.miles} miles in the pool. The {threeDays}+ rate applies because {keyWest.days} days is already past that tier, and it is not yet the {fiveDays}-day rate.
+        </p>
+        <p>
+          {deliveryLine} The three totals above use the Miami fee of {usd(miami.fee)}. A different zone changes that one line, not the daily rate. {collection.summary}
+        </p>
+        <p>
+          The full rate card is on our <a href="/pricing">pricing page</a>. If that page and this post ever disagree, the pricing page wins.
+        </p>
+
+        <h2 id="before-you-leave">Before you leave</h2>
+
+        <figure class="not-prose my-10">
+          <img src={interiorPhoto.src} srcset={interiorPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={interiorPhoto.width} height={interiorPhoto.height} alt={interiorPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {nameOf(urus)} for the drive that has to carry people and bags. The {keyWestDays}-day total above is this car, not the {nameOf(porsche)}.</figcaption>
+        </figure>
+
+        <ul>
+          <li><strong>Tolls.</strong> The Turnpike and several causeways are tolled. Tolls, tickets and fines during the rental are the renter's responsibility under our rental terms. Florida tolls run through SunPass, and they are not in the rate.</li>
+          <li><strong>Fuel.</strong> Rates exclude fuel, so budget for it, especially on the Key West run. The totals above do not include a tank.</li>
+          <li><strong>Insurance.</strong> {insurance.summary}</li>
+          <li><strong>Timing.</strong> Our hours are {hoursSummary}, so plan the delivery time around your start.</li>
+          <li><strong>Ground clearance.</strong> The {nameOf(porsche)} sits low. Take steep hotel ramps and gas station curbs slowly and at an angle.</li>
+        </ul>
+
+        <figure class="not-prose my-10 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+          <blockquote class="text-[#0a0a0a]/80 leading-relaxed">
+            <p>“{testimonial.text}”</p>
+          </blockquote>
+          <figcaption class="mt-4 text-sm text-[#0a0a0a]/60">
+            <span class="font-semibold text-[#0a0a0a]">{testimonial.name}</span> — Google review
+          </figcaption>
+        </figure>
+
+        <h2 id="faq">Frequently asked questions</h2>
+
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+
+        <p>
+          Use the booking form at the top of this page. The {nameOf(porsche)} is already selected, and you can still change the car. We confirm the dates, the delivery address and the total in your quote. Tell us who is going and which of the five drives it is, and the quote will name the car.
+        </p>
+
+        {/* Continue reading is omitted. The newest other post would add another
+            internal link, and this article is capped at eight links in all. */}
+
+        <aside class="not-prose mt-12 rounded-2xl border border-black/10 bg-[#fafafa] p-6 flex flex-col sm:flex-row gap-5">
+          <img src="/favicon-96.png" width="64" height="64" alt="" aria-hidden="true"
+               loading="lazy" decoding="async"
+               class="w-16 h-16 rounded-full shrink-0 object-cover ring-1 ring-black/10" />
+          <div>
+            <p class="font-display font-bold text-lg">Robert Comella</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-1">Founder, {business.brandName}</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-3 leading-relaxed">
+              Robert founded Lussaro Collection in Miami and runs it hands-on — he answers the phone,
+              screens the renters and hands over the keys himself. The fleet started with a single
+              Mercedes-Maybach GLS 600 bought with his own savings. Every price, deposit and fee
+              quoted here is one he sets and honors personally.
+            </p>
+          </div>
+        </aside>
+
+        <aside class="not-prose mt-8 rounded-2xl border border-black/10 p-6">
+          <h2 class="font-display text-lg font-bold">Lussaro Collection</h2>
+          <dl class="mt-4 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt class="font-semibold">Address</dt>
+              <dd class="text-[#0a0a0a]/70">{addressLine}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Hours</dt>
+              <dd class="text-[#0a0a0a]/70">{hoursSummary}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Phone</dt>
+              <dd class="text-[#0a0a0a]/70">{business.phoneDisplay}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Delivery area</dt>
+              <dd class="text-[#0a0a0a]/70">{deliveryLine}</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <p class="not-prose mt-10 text-center">
+          <a href="#main" class="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm text-[#0a0a0a]/60 hover:text-[#e00e10] transition">
+            <span aria-hidden="true">↑</span> Back to top
+          </a>
+        </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <CtaBand
+    title={ctaTitle}
+    subtitle={deliveryLine}
+    message={waMessage}
+    car={porsche.name}
+    quoteHref="#booking"
+    quoteLabel="Check dates"
+  />
+  <StickyMobileCta message={waMessage} car={porsche.name} />
+</Layout>
