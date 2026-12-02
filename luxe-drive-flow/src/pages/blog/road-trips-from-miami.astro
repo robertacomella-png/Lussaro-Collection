@@ -2,8 +2,8 @@
 // Road trips from Miami. Route guide on template.astro, not the comparison
 // template. Every rate, tax, delivery fee, deposit and mile renders from
 // fleet.js, cars.js, rental-terms.js and neighborhood-content.js. Distances
-// stay the draft's approximate road miles. The hero source is 960px wide, so
-// the ladder stops at 960 and does not upscale.
+// stay the draft's approximate road miles. The hero is the Brickell side-profile
+// Urus. The source is 960px wide, so the ladder stops at 960 and does not upscale.
 
 // KEYWORD CLUSTER — must match the entry in /used-keywords.md
 //   PRIMARY:    road trips from miami
@@ -58,7 +58,8 @@ const usd = (n) => {
     maximumFractionDigits: 2,
   });
 };
-const nameOf = (c) => publicName(c);
+// Local to this post. Live /pricing/ and the G63 page say Mercedes-Benz G63.
+const nameOf = (c) => (c.slug === 'mercedes-amg-g63' ? 'Mercedes-Benz G63' : publicName(c));
 const perDayRate = (car, days) =>
   days >= car.discountTiers[0].days
     ? rateForDays(car.price, days, car.discountTiers).perDay
@@ -102,8 +103,11 @@ const keyLargoOver = keyLargoExampleMiles - perDay;
 const palmRoundMiles = 140;
 const palmOver = palmRoundMiles - perDay;
 const keyWestOneWay = 160;
-const keyWestRound = keyWestOneWay * 2;
 const keyWestDays = 4;
+const naplesOverLow = 15;
+const naplesOverHigh = 20;
+const naplesOverLowCost = naplesOverLow * mileage.overagePerMile;
+const naplesOverHighCost = naplesOverHigh * mileage.overagePerMile;
 const longDayExample = 240;
 if (keyLargoOver <= 0 || palmOver <= 0) {
   throw new Error('A stated round trip now fits inside one day. Rewrite that example.');
@@ -116,7 +120,6 @@ const twoDaySub = money(porsche.price * (threeDays - 1));
 const threeDaySub = money(perDayRate(porsche, threeDays) * threeDays);
 const thirdDayMarginal = money(threeDaySub - twoDaySub);
 const threePool = milesFor(threeDays);
-const keyWestShortfall = keyWestRound - threePool;
 
 const miamiDeliveryLine = `Delivery is ${miami.display} each way in Miami, including Miami International, Brickell and South Beach.`;
 const deliveryLine = `${miamiDeliveryLine} Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale is ${fll.display} each way.`;
@@ -144,8 +147,8 @@ const trips = [
   ['Everglades, Shark Valley', '35–40 mi', '70–80 mi', '1', nameOf(porsche)],
   ['Key Largo', '60–66 mi', '120–130 mi', '1, plus a few extra miles', nameOf(porsche)],
   ['Palm Beach', '70 mi', '140 mi', '1 with extra miles, or 2', nameOf(porsche)],
-  ['Naples, on the Tamiami Trail', '90 mi', '180 mi', '2', `${nameOf(porsche)} or ${nameOf(urus)}`],
-  ['Key West', '160 mi', '320 mi', '3 at minimum, 4 better', `${nameOf(urus)} or ${nameOf(g63)}`],
+  ['Naples, on the Tamiami Trail', '107–108 mi', 'about 215 mi', '3', `${nameOf(porsche)} or ${nameOf(urus)}`],
+  ['Key West', '160 mi', 'about 325–330 mi', '3 at minimum, 4 better', `${nameOf(urus)} or ${nameOf(g63)}`],
 ];
 
 const worked = [
@@ -159,7 +162,7 @@ const SLUG = 'road-trips-from-miami';
 const PATH = `/blog/${SLUG}`;
 const PAGE_URL = `${SITE}${PATH}`;
 
-const HERO_KEY = '/gallery/lamborghini-urus-rental-miami-sunset-waterfront.jpg';
+const HERO_KEY = '/gallery/lamborghini-urus-rental-miami-brickell-side-profile.jpg';
 const heroSrc = `/blog/${SLUG}-hero-760.webp`;
 const heroSrcSet = [560, 760, 800, 960].map((w) => `/blog/${SLUG}-hero-${w}.webp ${w}w`).join(', ');
 const heroAlt = altFor(HERO_KEY);
@@ -171,7 +174,7 @@ const photo = (name, key, large, height, small) => ({
     : `/blog/${SLUG}-${name}-${large}.webp ${large}w`,
   width: large,
   height,
-  alt: altFor(key),
+  alt: altFor(key).replaceAll('Mercedes-AMG G63', 'Mercedes-Benz G63'),
 });
 const sidePhoto = photo('side', '/cars/porsche-911-turbo-s-cabriolet-rental-miami-side-profile.jpg', 1000, 667, 700);
 const cockpitPhoto = photo('cockpit', '/cars/porsche-911-turbo-s-cabriolet-rental-miami-cockpit.jpg', 540, 360, null);
@@ -221,7 +224,7 @@ const faqs = [
   },
   {
     q: 'Can I drive a rental car from Miami to Key West?',
-    a: `Yes. The round trip is about ${keyWestRound} miles. A ${threeDays}-day rental includes ${threePool} miles, so that drive sits about ${keyWestShortfall} miles past the pool. ${keyWestDays} days include ${keyWest.miles} miles, which covers the highway and leaves time in Key West. Miles past the pool are ${usd(mileage.overagePerMile)} each.`,
+    a: `Yes. The round trip is about 325 to 330 miles. A ${threeDays}-day rental includes ${threePool} miles, so that drive sits about 20 to 30 miles past the pool. ${keyWestDays} days include ${keyWest.miles} miles, which covers the highway and leaves time in Key West. Miles past the pool are ${usd(mileage.overagePerMile)} each.`,
   },
   {
     q: 'Are the 100 miles a day a daily cap?',
@@ -340,7 +343,7 @@ const depositSentence = sameDeposit
               class="w-full h-auto rounded-2xl"
             />
             <figcaption class="text-white/50 text-xs mt-3 text-center lg:text-left">
-              {nameOf(urus)} at sunset. The form below opens on the {nameOf(porsche)}, from {usd(porsche.price)} a day.
+              {nameOf(urus)} on the Brickell waterfront. The form below opens on the {nameOf(porsche)}, from {usd(porsche.price)} a day.
             </figcaption>
           </figure>
 
@@ -467,12 +470,12 @@ const depositSentence = sameDeposit
 
         <h3>4. Naples</h3>
         <p>
-          Stay on the Tamiami Trail past Shark Valley and it crosses the Everglades all the way to Naples on the Gulf, roughly 90 miles from Brickell. Make it an overnight. Two days give you {milesFor(2)} miles, which covers a round trip of about 180 miles with some left for the Gulf side. The {nameOf(porsche)} still works for two. If the bags are real, take the {nameOf(urus)}.
+          Stay on the Tamiami Trail (US-41) past Shark Valley and it crosses the Everglades to downtown Naples. From Brickell that is about 107 to 108 miles one way, about 215 miles round trip. I-75 is longer. Book three days. Three days put {milesFor(threeDays)} miles in the pool, which covers that round trip. Two days are {milesFor(2)} miles, roughly {naplesOverLow} to {naplesOverHigh} miles past the pool, {usd(naplesOverLowCost)} to {usd(naplesOverHighCost)} at {usd(mileage.overagePerMile)} a mile. The {nameOf(porsche)} still works for two. If the bags are real, take the {nameOf(urus)}.
         </p>
 
         <h3>5. Key West</h3>
         <p>
-          The <a href="https://en.wikipedia.org/wiki/Overseas_Highway" target="_blank" rel="noopener noreferrer">Overseas Highway</a> is the road trip Miami is known for: US-1 hopping island to island over the water, about {keyWestOneWay} miles end to end from downtown. It is also the easiest one to underbook. A round trip of about {keyWestRound} miles is past a {threeDays}-day pool of {threePool} miles, by about {keyWestShortfall} miles. Three days gets you there and back with a small overrun and very little time on the island. {keyWestDays} days put {keyWest.miles} miles in the pool.
+          The <a href="https://en.wikipedia.org/wiki/Overseas_Highway" target="_blank" rel="noopener noreferrer">Overseas Highway</a> is the road trip Miami is known for: US-1 hopping island to island over the water, about {keyWestOneWay} miles end to end from downtown. It is also the easiest one to underbook. A round trip of about 325 to 330 miles sits about 20 to 30 miles past a {threeDays}-day pool of {threePool} miles. Three days gets you there and back with that overrun and very little time on the island. {keyWestDays} days put {keyWest.miles} miles in the pool.
         </p>
 
         <figure class="not-prose my-10">
@@ -574,7 +577,7 @@ const depositSentence = sameDeposit
 
         <figure class="not-prose my-10">
           <img src={frontPhoto.src} srcset={frontPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={frontPhoto.width} height={frontPhoto.height} alt={frontPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
-          <figcaption class="text-black/60 text-sm mt-3">The {nameOf(porsche)} the one-day totals use. Tax is {taxPct}% of the rental. The delivery line in each total is one Miami fee of {usd(miami.fee)}.</figcaption>
+          <figcaption class="text-black/60 text-sm mt-3">The {nameOf(porsche)}, the car the one-day totals use. Tax is {taxPct}% of the rental. The delivery line in each total is one Miami fee of {usd(miami.fee)}.</figcaption>
         </figure>
 
         <p>

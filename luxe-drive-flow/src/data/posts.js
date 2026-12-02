@@ -22,7 +22,7 @@ export const posts = [
       'Five drives out of Miami, priced by the mile. Which car fits the Everglades, the Keys, Palm Beach and Naples, and what the pooled miles add once tax and Miami delivery are on the bill.',
     published: '2026-12-02',
     updated: '2026-12-02',
-    hero: '/gallery/lamborghini-urus-rental-miami-sunset-waterfront.jpg',
+    hero: '/gallery/lamborghini-urus-rental-miami-brickell-side-profile.jpg',
     cluster: 'Road trips',
     readingMinutes: 10,
     relatedCars: [
