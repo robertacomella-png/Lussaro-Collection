@@ -12,6 +12,7 @@ This is what stops the site competing with itself — the failure mode where two
 
 | Primary keyword | Used on | Date | Cluster |
 |---|---|---|---|
+| road trips from miami | [/blog/road-trips-from-miami](../luxe-drive-flow/src/pages/blog/road-trips-from-miami.astro) | 2026-12-02 | Road trips |
 | mercedes s class rental | [/blog/mercedes-s-class-rental-miami](../luxe-drive-flow/src/pages/blog/mercedes-s-class-rental-miami.astro) | 2026-12-01 | S-Class |
 | how much to rent a rolls royce | [/blog/how-much-to-rent-a-rolls-royce-miami](../luxe-drive-flow/src/pages/blog/how-much-to-rent-a-rolls-royce-miami.astro) | 2026-11-30 | Rolls-Royce |
 | what is an exotic car | [/blog/what-is-an-exotic-car-miami-rental](../luxe-drive-flow/src/pages/blog/what-is-an-exotic-car-miami-rental.astro) | 2026-11-29 | Exotic cars |
@@ -32,6 +33,22 @@ This is what stops the site competing with itself — the failure mode where two
 ---
 
 ## Detail
+
+### road trips from miami
+**Post:** `/blog/road-trips-from-miami`
+**Date:** December 2, 2026
+
+**Secondaries used:**
+- miami road trip *(70/mo, Keyword Planner, competition LOW, index 11, pulled 2026-12-02)*
+- day trips from miami by car *(20/mo, Keyword Planner, pulled 2026-12-02)*
+- key west road trip from miami *(no volume on file; the Key West section and FAQ cover it)*
+- everglades road trip from miami *(no volume on file; the Everglades section covers it)*
+
+**Why this primary:** informational route query, 70/mo, Google Ads Keyword Planner (US, account 3703080042, historical metrics pulled 2026-12-02), ads competition LOW (index 10). SE Ranking tools did not load for this run, so there is no KD. No page targeted "road trips from miami" or "miami road trip". `/blog/rent-a-lamborghini-for-a-day-miami` keeps the in-city drives inside one day's miles. This post prices the out-of-town trips and the mileage math. "scenic drives in miami" (70/mo, LOW) is covered only as a pointer to that one-day post, and is not retired here.
+
+**Do not reuse.** "miami road trip" stays with this post as a secondary. It is not a second primary.
+
+---
 
 ### mercedes s class rental
 **Post:** `/blog/mercedes-s-class-rental-miami`

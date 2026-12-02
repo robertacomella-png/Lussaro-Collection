@@ -16,6 +16,24 @@
 
 export const posts = [
   {
+    slug: 'road-trips-from-miami',
+    title: 'Road Trips From Miami: Five Drives, Priced Out by the Mile',
+    excerpt:
+      'Five drives out of Miami, priced by the mile. Which car fits the Everglades, the Keys, Palm Beach and Naples, and what the pooled miles add once tax and Miami delivery are on the bill.',
+    published: '2026-12-02',
+    updated: '2026-12-02',
+    hero: '/gallery/lamborghini-urus-rental-miami-sunset-waterfront.jpg',
+    cluster: 'Road trips',
+    readingMinutes: 10,
+    relatedCars: [
+      'porsche-911-turbo-s',
+      'lamborghini-urus',
+      'mercedes-amg-g63',
+      'rolls-royce-cullinan',
+      'mercedes-maybach-gls-600',
+    ],
+  },
+  {
     slug: 'mercedes-s-class-rental-miami',
     title: 'Mercedes S-Class Rental in Miami: What It Costs and How It Works',
     excerpt:
