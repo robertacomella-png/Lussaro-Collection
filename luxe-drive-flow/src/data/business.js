@@ -13,12 +13,19 @@ export const business = {
   legalName: 'Lussaro Collection LLC',
   brandName: 'Lussaro Collection',
 
-  // Address
-  street: '900 Biscayne Blvd',
+  // Address. Owner, 4 Dec 2026.
+  street: '825 SW 8th Ct',
   city: 'Miami',
   region: 'FL',
-  postalCode: '33132',
+  postalCode: '33130',
   country: 'US',
+
+  // US Census Bureau geocoder, Public Address Ranges — Current Benchmark,
+  // retrieved 5 Dec 2026. Match: "825 SW 8TH CT, MIAMI, FL, 33130"
+  // (range 801–899). Census x is longitude, y is latitude.
+  // https://geocoding.geo.census.gov/geocoder/locations/address?street=825%20SW%208th%20Ct&city=Miami&state=FL&zip=33130&benchmark=Public_AR_Current&format=json
+  latitude: 25.76570288954,
+  longitude: -80.20804833151,
 
   // Phone. `phone` is the E.164 form for tel:/wa.me links; the display forms are
   // for visible copy. `phoneDisplayShort` exists because the CTA buttons render
@@ -48,6 +55,10 @@ export const business = {
   // Canonical www form — instagram.com/... 301s here, and sameAs should carry
   // the URL the profile actually lives at rather than one that redirects.
   instagram: 'https://www.instagram.com/lussarocollection',
+  // Google Business Profile place link. On 5 Dec 2026 this short link still
+  // opened the listing pin at 25.783413, -80.190084. It stays on the fleet
+  // reviews link and in JSON-LD sameAs: it is the listing, not a street query,
+  // and the profile was not edited. Address maps use mapsSearchUrl.
   googleMaps: 'https://maps.app.goo.gl/9nEuwbuyZzhGTQscA',
 
   // Two different destinations, easy to mix up:
@@ -65,8 +76,11 @@ export const contactEmail = 'info@lussarocollection.com';
 export const telHref = `tel:${business.phone}`;
 export const mailHref = business.email ? `mailto:${business.email}` : null;
 
-/** "900 Biscayne Blvd, Miami, FL 33132" */
+/** "825 SW 8th Ct, Miami, FL 33130" */
 export const addressLine = `${business.street}, ${business.city}, ${business.region} ${business.postalCode}`;
+
+/** Google Maps search for the published address. Query text only — no place ID. */
+export const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLine)}`;
 
 /**
  * The address as a schema.org PostalAddress. Both JSON-LD nodes that carry an

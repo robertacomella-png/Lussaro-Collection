@@ -1,7 +1,7 @@
 ---
 import { cars } from '@/data/cars';
 import SmartLink from '@/components/site/SmartLink.astro';
-import { business, telHref, mailHref, addressLine, hoursSummary } from '@/data/business';
+import { business, telHref, mailHref, addressLine, mapsSearchUrl, hoursSummary } from '@/data/business';
 import { whatsappWith } from '@/data/business';
 import { deliveryEachWaySummary } from '@/data/rental-terms';
 // A car whose landing page should take the footer link instead of its own
@@ -106,7 +106,7 @@ const year = new Date().getFullYear();
       </address>
       <ul class="space-y-3 text-white/60 text-sm mt-4">
         <li><a href={whatsappWith("Hi, I'd like to book a car with Lussaro Collection.", { page: waPage })} data-cta="footer" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">WhatsApp Booking</a></li>
-        <li><a href={business.googleMaps} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Google Business</a></li>
+        <li><a href={mapsSearchUrl} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Google Business</a></li>
       </ul>
     </div>
 

@@ -83,6 +83,11 @@ const graph = {
       priceRange,
       currenciesAccepted: 'USD',
       address: postalAddress,
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: business.latitude,
+        longitude: business.longitude,
+      },
       areaServed: [
         { '@type': 'City', name: 'Miami' },
         { '@type': 'Place', name: 'Miami Beach' },

@@ -125,7 +125,7 @@ def main(slug):
         # 14 Conversion
         ('CTA above the fold', 'blog_hero' in h, ''),
         ('click-to-call', 'href="tel:' in h, ''),
-        ('address + hours', '900 Biscayne' in h and '09:00' in h, ''),
+        ('address + hours', '825 SW 8th Ct' in h and '09:00' in h, ''),
         # 15 Long-form
         ('table of contents', 'Table of contents' in h, ''),
         ('back-to-top', 'Back to top' in h, ''),
