@@ -3,7 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import Nav from '@/components/site/Nav.astro';
 import StickyMobileCta from '@/components/site/StickyMobileCta.astro';
 import LeadForm from '@/components/site/LeadForm.jsx';
-import { business, telHref, mailHref, addressLine, hoursSummary, whatsappWith } from '@/data/business';
+import { business, telHref, mailHref, addressLine, mapsSearchUrl, hoursSummary, whatsappWith } from '@/data/business';
 import { rentalTerms } from '@/data/rental-terms';
 import { bookingSteps } from '@/data/booking-steps';
 // Derived so every WhatsApp link says which page it was tapped from without
@@ -86,7 +86,7 @@ const contactSchema = {
                   {business.street}<br />
                   {business.city}, {business.region} {business.postalCode}
                 </address>
-                <a href={business.googleMaps} target="_blank" rel="noopener noreferrer"
+                <a href={mapsSearchUrl} target="_blank" rel="noopener noreferrer"
                   class="inline-block mt-2 text-[#ff1516] hover:text-white transition-colors">Open in Google Maps →</a>
               </dd>
             </div>
