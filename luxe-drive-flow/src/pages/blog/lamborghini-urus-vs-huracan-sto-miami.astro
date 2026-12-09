@@ -1,0 +1,598 @@
+---
+// ============================================================================
+// LUSSARO BLOG — COMPARISON
+//
+// Urus vs Huracán STO. Built from templates/comparison.astro.
+// Primary: urus vs huracan. The form opens on the Huracán STO (fleet name
+// "Huracan STO", id 10). Robert's standard overrides the template's
+// "omit car on comparisons": the reader can still switch to the Urus.
+//
+// Every rate, tax, deposit, age, mile, horsepower, 0–60, year and engine
+// renders from fleet.js, cars.js and rental-terms.js. The Urus has no seat
+// count on this page. Delivery and collection use rental-terms.js. Hours
+// use hoursSummary. No email.
+// ============================================================================
+
+// KEYWORD CLUSTER — must match the entry in /used-keywords.md
+//   PRIMARY:    urus vs huracan
+//   SECONDARY:  huracan vs urus, lamborghini urus vs huracan, urus or huracan,
+//               huracan sto vs urus, which lamborghini to rent in miami
+//
+// /cars/huracan-sto keeps the STO rental term.
+// /lamborghini-urus-rental-miami keeps the Urus rental term.
+// /lamborghini-rental-miami keeps the commercial Lamborghini term.
+// /blog/lamborghini-huracan-sto-vs-evo-rental-miami keeps STO vs EVO.
+// /blog/rent-a-lamborghini-for-a-day-miami keeps the one-day plan.
+
+import Layout from '@/layouts/Layout.astro';
+import Nav from '@/components/site/Nav.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import StickyMobileCta from '@/components/site/StickyMobileCta.astro';
+import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
+import { altFor } from '@/data/image-alt';
+import { cars } from '@/data/cars';
+import { carLabel } from '@/data/fleet';
+import { reviews } from '@/data/reviews';
+import { business, telHref, whatsappWith, addressLine, hoursSummary, mapsSearchUrl } from '@/data/business';
+import { rentalTerms, rateForDays } from '@/data/rental-terms';
+import { downtownDeliveryEachWay } from '@/data/neighborhood-content';
+
+const bySlug = (s) => cars.find((c) => c.slug === s);
+
+const sto = bySlug('huracan-sto');
+const urus = bySlug('lamborghini-urus');
+const evo = bySlug('huracan-evo');
+
+const { mileage, taxesAndFeesRate, collection, delivery } = rentalTerms;
+const miami = delivery.find((d) => d.area === 'Miami');
+const fll = delivery.find((d) => d.area === 'Fort Lauderdale');
+const downtown = downtownDeliveryEachWay;
+const miamiDeliveryLine = `Delivery is ${miami.display} each way in Miami, including Miami International, Brickell and South Beach.`;
+const deliveryLine = `${miamiDeliveryLine} Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale is ${fll.display} each way.`;
+const perDay = mileage.includedPerDay;
+const taxPct = Math.round(taxesAndFeesRate * 100);
+const tiers = sto.discountTiers;
+const threeDays = tiers[0].days;
+const fiveDays = tiers[1].days;
+const sevenDays = tiers[2].days;
+
+const money = (n) => Math.round(Number(n) * 100) / 100;
+const usd = (n) => {
+  const cents = Math.round(Number(n) * 100);
+  const hasCents = cents % 100 !== 0;
+  return (cents / 100).toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+};
+const nameOf = (c) => {
+  const shown = carLabel(c);
+  return shown.startsWith(c.make) ? shown : `${c.make} ${shown}`;
+};
+const perDayRate = (car, days) => rateForDays(car.price, days, car.discountTiers).perDay;
+const stay = (car, days) => {
+  const rate = perDayRate(car, days);
+  const sub = money(rate * days);
+  const withTax = money(sub * (1 + taxesAndFeesRate));
+  return { days, rate, sub, withTax };
+};
+const driveOf = (c) => (c.drivetrain || '').split(' · ')[0];
+const engineOf = (c) => (c.drivetrain || '').split(' · ')[1];
+const countWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six'][n] ?? String(n);
+
+const stoName = nameOf(sto);
+const urusName = nameOf(urus);
+const evoName = nameOf(evo);
+
+const oneSto = stay(sto, 1);
+const oneUrus = stay(urus, 1);
+const threeSto = stay(sto, threeDays);
+const threeUrus = stay(urus, threeDays);
+const weekSto = stay(sto, sevenDays);
+const weekUrus = stay(urus, sevenDays);
+const comparisons = [
+  { label: '1 day', a: oneSto, b: oneUrus },
+  { label: `${threeDays} days`, a: threeSto, b: threeUrus },
+  { label: `${sevenDays} days`, a: weekSto, b: weekUrus },
+].map((row) => ({ ...row, gap: money(row.a.withTax - row.b.withTax) }));
+const threeGap = comparisons[1].gap;
+
+const splitSub = money(threeUrus.sub + sto.price);
+const splitWithTax = money(splitSub * (1 + taxesAndFeesRate));
+
+// Approximate road miles, downtown Miami to Palm Beach, one way. Not a drive time.
+const palmEachWay = 70;
+const palmExtra = palmEachWay * 2 - perDay;
+const palmExtraCost = palmExtra * mileage.overagePerMile;
+const twoDayMiles = perDay * 2;
+
+const urusCabin = `${countWord(urus.doors).charAt(0).toUpperCase()}${countWord(urus.doors).slice(1)} doors and a back seat`;
+
+const SITE = 'https://www.lussarocollection.com';
+const SLUG = 'lamborghini-urus-vs-huracan-sto-miami';
+const PATH = `/blog/${SLUG}`;
+const PAGE_URL = `${SITE}${PATH}`;
+
+const HERO_KEY = '/gallery/lamborghini-urus-rental-miami-brickell-cobblestones.jpg';
+const heroSrc = `/blog/${SLUG}-hero-760.webp`;
+const heroSrcSet = [560, 760, 800, 1120, 1200, 1560].map((w) => `/blog/${SLUG}-hero-${w}.webp ${w}w`).join(', ');
+const heroAlt = altFor(HERO_KEY);
+
+const fig = (name, key, height) => ({
+  src: `/blog/${SLUG}-${name}-1000.webp`,
+  srcSet: `/blog/${SLUG}-${name}-700.webp 700w, /blog/${SLUG}-${name}-1000.webp 1000w`,
+  width: 1000,
+  height,
+  alt: altFor(key),
+});
+const stoFront = fig('sto-front', '/cars/lamborghini-huracan-sto-rental-miami-front-quarter.jpg', 747);
+const stoWheel = fig('sto-wheel', '/cars/lamborghini-huracan-sto-rental-miami-steering-wheel.jpg', 750);
+const urusSkyline = fig('urus-skyline', '/cars/lamborghini-urus-rental-miami-downtown-skyline.jpg', 667);
+const urusInterior = fig('urus-interior', '/gallery/lamborghini-urus-rental-miami-quilted-interior.jpg', 1333);
+const stoRear = fig('sto-rear', '/cars/lamborghini-huracan-sto-rental-miami-rear.jpg', 747);
+const urusSide = fig('urus-side', '/gallery/lamborghini-urus-rental-miami-brickell-side-profile.jpg', 1333);
+
+const OG_IMAGE = `${SITE}/og/${SLUG}.jpg`;
+
+const PUBLISHED_ISO = '2026-12-09';
+const UPDATED_ISO = '2026-12-09';
+const published = 'December 9, 2026';
+const updated = 'December 9, 2026';
+const readingMinutes = 7;
+
+// Rendered <title> is 53 characters. Layout prints this string as-is.
+const TITLE = 'Urus vs Huracán STO: Which to Rent in Miami | Lussaro';
+// Draft meta is 144 characters. " with us" brings it to 152: inside 150–155.
+const DESCRIPTION = `Lamborghini Urus vs Huracán STO in Miami: ${usd(urus.price)} vs ${usd(sto.price)} a day, seats, deposits, age rules and worked totals, so you book the right Lamborghini with us.`;
+const waMessage = "Hi, I read your Urus vs Huracán STO guide and I'd like to check dates for the Huracán STO.";
+const wa = whatsappWith(waMessage, { car: sto.name, page: PATH });
+
+// reviews[2]. No exclamation marks. Credit is "Google review", not "verified".
+const testimonial = reviews.find((r) => r.name === 'demarcus king');
+
+const linkClass = 'text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]';
+const ctaTitle = `Two Lamborghinis. <span class="text-[#ff1516]">One that fits the day.</span>`;
+const ctaSubtitle = deliveryLine;
+
+const toc = [
+  { id: 'side-by-side', label: 'Side by side' },
+  { id: 'jobs', label: 'Two different jobs' },
+  { id: 'cost', label: 'What each one costs' },
+  { id: 'miami-days', label: 'Matching the car to the day' },
+  { id: 'both', label: 'Can you have both' },
+  { id: 'faq', label: 'Common questions' },
+];
+
+const faqs = [
+  {
+    q: 'Is the Lamborghini Urus faster than the Huracán STO?',
+    a: `No. The Urus has slightly more power, ${urus.power} hp against ${sto.power} hp, but the STO reaches 60 mph in ${sto.zeroToSixty} against the Urus's ${urus.zeroToSixty}. The STO is a two-seat coupe with far less weight to move.`,
+  },
+  {
+    q: 'Which is cheaper to rent in Miami, the Urus or the Huracán STO?',
+    a: `The Urus. It is ${usd(urus.price)} a day against ${usd(sto.price)}, ${usd(perDayRate(urus, threeDays))} against ${usd(perDayRate(sto, threeDays))} for ${threeDays}+ days, and ${usd(perDayRate(urus, sevenDays))} against ${usd(perDayRate(sto, sevenDays))} for ${sevenDays}+ days. The Urus deposit is also lower, ${urus.deposit.display} against ${sto.deposit.display}.`,
+  },
+  {
+    q: 'How old do you have to be to rent the Urus or the Huracán STO?',
+    a: `The Huracán STO requires drivers ${sto.minimumAge} and over. The Urus is available from ${urus.minimumAge}.`,
+  },
+  {
+    q: 'How many people fit in each car?',
+    a: `The Huracán STO seats ${countWord(sto.seats)}, with room for a soft bag. The Urus has ${countWord(urus.doors)} doors, a back seat and a trunk, which makes it the one for groups and luggage.`,
+  },
+  {
+    q: 'Do you deliver the Urus and the Huracán STO?',
+    a: `Yes, to hotels, residences and offices. ${deliveryLine} ${collection.summary}`,
+  },
+];
+
+const authorSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE}/about#robert`,
+  name: 'Robert Comella',
+  jobTitle: 'Founder',
+  url: `${SITE}/about`,
+  worksFor: { '@type': 'Organization', name: business.brandName, url: `${SITE}/` },
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: TITLE,
+  description: DESCRIPTION,
+  image: OG_IMAGE,
+  datePublished: PUBLISHED_ISO,
+  dateModified: UPDATED_ISO,
+  author: { '@id': `${SITE}/about#robert` },
+  publisher: {
+    '@type': 'Organization',
+    name: business.brandName,
+    logo: { '@type': 'ImageObject', url: `${SITE}/favicon.png` },
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+<Layout
+  title={TITLE}
+  description={DESCRIPTION}
+  image={OG_IMAGE}
+  type="article"
+  breadcrumbName="Urus vs Huracán STO"
+  schema={[articleSchema, authorSchema, faqSchema]}
+>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:text-black focus:px-5 focus:py-3 focus:rounded-full focus:font-semibold focus:ring-2 focus:ring-[#ff1516]"
+  >
+    Skip to content
+  </a>
+
+  <Nav />
+
+  <main id="main" tabindex="-1">
+    <header class="bg-[#0a0a0a] pt-28 md:pt-32 pb-12 md:pb-16">
+      <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+        <nav aria-label="Breadcrumb" class="mb-7">
+          <ol class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs text-white/50">
+            <li><a href="/" class="hover:text-white transition">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/blog" class="hover:text-white transition">Rental Guides</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-white/70">Urus vs Huracán STO</li>
+          </ol>
+        </nav>
+
+        <div class="lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-12 xl:gap-16">
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-1">
+            <p class="text-[#ff1516] tracking-[0.3em] uppercase text-xs mb-4">Comparison</p>
+            <h1 class="font-display text-3xl md:text-[2.75rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
+              Urus vs Huracán STO: Which Lamborghini to Rent in Miami
+            </h1>
+            <p class="text-white/65 text-base md:text-lg leading-relaxed mt-5">
+              Same badge, two very different rentals. One is built around the drive. The other carries a back seat and a trunk.
+            </p>
+          </div>
+
+          <figure class="mt-8 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+            <img
+              src={heroSrc}
+              srcset={heroSrcSet}
+              sizes="(min-width: 1024px) 520px, 100vw"
+              width="760"
+              height="507"
+              alt={heroAlt}
+              fetchpriority="high"
+              decoding="async"
+              class="w-full h-auto rounded-2xl"
+            />
+            <figcaption class="text-white/50 text-xs mt-3 text-center lg:text-left">
+              {urusName} on the Brickell waterfront. The form opens on the {stoName}, from {usd(sto.price)} a day.
+            </figcaption>
+          </figure>
+
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-2 lg:self-end">
+            <div class="mt-8 lg:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-white/60">
+              <span>By <a href="/about" class="text-white underline decoration-white/30 hover:decoration-white">Robert Comella</a>, founder</span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span><time datetime={PUBLISHED_ISO}>{published}</time> <span aria-hidden="true">·</span> Updated <time datetime={UPDATED_ISO}>{updated}</time></span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span>{readingMinutes} min read</span>
+            </div>
+
+            <div id="booking">
+              <BlogBookingCta car={sto.name} source={PAGE_URL} whatsappHref={wa} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <article>
+      <div class="bg-white text-[#0a0a0a] py-12 md:py-16">
+        <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+          <div class="not-prose mb-10 md:mb-14 rounded-2xl border border-[#e00e10]/20 bg-[#fff7f7] p-6 md:p-8 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] text-[#e00e10] font-semibold mb-3">Short answer</p>
+            <p class="text-lg leading-relaxed mb-4">
+              In Miami, choosing between two Lamborghinis passes for a practical decision. Someone still has to think about the luggage.
+            </p>
+            <p class="text-lg md:text-xl leading-relaxed">
+              <strong>
+                Book the <a href="/cars/huracan-sto" class={linkClass}>{stoName}</a> at {usd(sto.price)} a day ({usd(perDayRate(sto, threeDays))} a day for {threeDays}+ days) when the drive is the point and there are two of you. Book the <a href="/lamborghini-urus-rental-miami" class={linkClass}>{urusName}</a> at {usd(urus.price)} a day ({usd(perDayRate(urus, threeDays))} a day for {threeDays}+ days) when you need a back seat, a trunk or a lower deposit.
+              </strong>{' '}
+              Both include {perDay} miles a day, pooled across the rental. The {carLabel(sto)} needs drivers {sto.minimumAge} and over and a {sto.deposit.display} refundable deposit. The Urus starts at {urus.minimumAge} with a {urus.deposit.display} refundable deposit.
+            </p>
+          </div>
+
+          <div class="lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            <aside class="mb-10 lg:mb-0">
+              <nav aria-label="Table of contents" class="not-prose lg:sticky lg:top-28 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+                <h2 class="font-display text-base font-bold mb-3">On this page</h2>
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-2.5 text-sm">
+                  {toc.map((t, i) => (
+                    <li>
+                      <a href={`#${t.id}`} class="text-[#e00e10] hover:underline">
+                        <span class="text-black/60 tabular-nums mr-1">{i + 1}.</span>{t.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+
+            <div class="prose prose-neutral max-w-none prose-headings:font-display prose-headings:scroll-mt-28 prose-a:text-[#e00e10] prose-a:underline prose-a:decoration-[#e00e10]/40 prose-a:underline-offset-2 hover:prose-a:decoration-[#e00e10] prose-table:text-sm prose-h2:mt-12 prose-h2:pt-8 prose-h2:border-t prose-h2:border-black/10 first:prose-h2:mt-0 first:prose-h2:pt-0 first:prose-h2:border-0">
+
+        <h2 id="side-by-side">Urus vs Huracán STO, side by side</h2>
+
+        <p>
+          Same badge, same price list, very different cars. Here is how the two Lamborghinis we rent compare, using the figures on our car pages.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>&nbsp;</th>
+              <th>{carLabel(sto)}</th>
+              <th>Urus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1 day</td><td><strong>{usd(sto.price)}</strong></td><td><strong>{usd(urus.price)}</strong></td></tr>
+            <tr><td>{threeDays}+ days, per day</td><td>{usd(perDayRate(sto, threeDays))}</td><td>{usd(perDayRate(urus, threeDays))}</td></tr>
+            <tr><td>{fiveDays}+ days, per day</td><td>{usd(perDayRate(sto, fiveDays))}</td><td>{usd(perDayRate(urus, fiveDays))}</td></tr>
+            <tr><td>{sevenDays}+ days, per day</td><td>{usd(perDayRate(sto, sevenDays))}</td><td>{usd(perDayRate(urus, sevenDays))}</td></tr>
+            <tr><td>Refundable deposit</td><td>{sto.deposit.display}</td><td>{urus.deposit.display}</td></tr>
+            <tr><td>Minimum driver age</td><td>{sto.minimumAge}</td><td>{urus.minimumAge}</td></tr>
+            <tr><td>Seats</td><td>{sto.seats}</td><td>{urusCabin}</td></tr>
+            <tr><td>Engine</td><td>{engineOf(sto)}</td><td>{engineOf(urus)}</td></tr>
+            <tr><td>Power</td><td>{sto.power} hp</td><td>{urus.power} hp</td></tr>
+            <tr><td>0–60 mph</td><td>{sto.zeroToSixty}</td><td>{urus.zeroToSixty}</td></tr>
+            <tr><td>Drive</td><td>{driveOf(sto)}</td><td>{driveOf(urus)}</td></tr>
+            <tr><td>Model year</td><td>{sto.year}</td><td>{urus.year}</td></tr>
+            <tr><td>Miles included</td><td>{perDay} a day, pooled</td><td>{perDay} a day, pooled</td></tr>
+            <tr><td>Best for</td><td>Two people, the drive itself</td><td>Groups, luggage, long days</td></tr>
+          </tbody>
+        </table>
+
+        <p>Rates are per day, before {taxPct}% taxes and fees and before delivery.</p>
+
+        <p>
+          The line people misread is power. The Urus makes more horsepower than the STO, {urus.power} hp against {sto.power}, and the STO still reaches 60 first, {sto.zeroToSixty} against {urus.zeroToSixty}. A two-seat coupe has far less to carry than a {countWord(urus.doors)}-door SUV, and the difference shows up in the first few seconds of every on-ramp.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={stoFront.src} srcset={stoFront.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={stoFront.width} height={stoFront.height} alt={stoFront.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The STO is the booking where the drive is the whole point. Two seats, a fixed wing, and a soft bag rather than a suitcase.</figcaption>
+        </figure>
+
+        <h2 id="jobs">Same badge, two different jobs</h2>
+
+        <h3>The Huracán STO: built around the drive</h3>
+
+        <p>
+          STO stands for Super Trofeo Omologata. Lamborghini <a href="https://www.lamborghini.com/en-en/history/huracan-sto" target="_blank" rel="noopener noreferrer">built the car from its Super Trofeo racing program</a> and made it road legal, which is why ours wears a roof scoop and a fixed rear wing. It is track-bred, street-only: we rent it for Miami roads.
+        </p>
+
+        <p>
+          Behind the two seats sits a {engineOf(sto)} that sends {sto.power} hp to the rear wheels alone. The ride is firm and the cabin is snug. There is room for a soft bag, not a suitcase.
+        </p>
+
+        <p>
+          The STO asks more of you up front. Drivers must be {sto.minimumAge} or over, the deposit is {sto.deposit.display}, and the low front splitter means steep garage ramps deserve a slow, careful approach. In return you get a car built entirely around the drive, and the Huracán nobody mistakes for another.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={stoWheel.src} srcset={stoWheel.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={stoWheel.width} height={stoWheel.height} alt={stoWheel.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The cabin is built around the driver: Alcantara, a drive-mode switch, and no room set aside for a third person.</figcaption>
+        </figure>
+
+        <h3>The Urus: the Lamborghini that fits the plan</h3>
+
+        <p>
+          The <a href="https://www.lamborghini.com/en-en/models/urus" target="_blank" rel="noopener noreferrer">Urus</a> is Lamborghini's SUV. Ours is a {urus.year} with a {engineOf(urus)}, {urus.power} hp and {driveOf(urus).toLowerCase()}, reaching 60 in {urus.zeroToSixty}.
+        </p>
+
+        <p>
+          What it adds is everything around the engine: {countWord(urus.doors)} doors, a back seat, a real trunk, and the ride height to clear a speed bump or a hotel ramp without a second thought. Drive modes run from a relaxed Strada for city traffic to a sharper Sport when the road opens up.
+        </p>
+
+        <p>
+          It is also the easier car to qualify for. Drivers {urus.minimumAge} and over can rent it, and the deposit is {urus.deposit.display}.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={urusSkyline.src} srcset={urusSkyline.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={urusSkyline.width} height={urusSkyline.height} alt={urusSkyline.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The Urus is the Lamborghini that still clears a hotel ramp and keeps a back seat for the people who came with you.</figcaption>
+        </figure>
+
+        <h2 id="cost">What each one actually costs</h2>
+
+        <p>
+          Daily rates only tell part of the story. These totals use the published ladder and add the {taxPct}% taxes and fees.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Rental</th>
+              <th>{carLabel(sto)}</th>
+              <th>Urus</th>
+              <th>Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparisons.map((row) => (
+              <tr>
+                <td>{row.label}</td>
+                <td>{usd(row.a.sub)} + {taxPct}% = {usd(row.a.withTax)}</td>
+                <td>{usd(row.b.sub)} + {taxPct}% = {usd(row.b.withTax)}</td>
+                <td>{usd(row.gap)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <p>Three things sit outside those totals:</p>
+
+        <ul>
+          <li><strong>Delivery:</strong> {deliveryLine} {collection.summary}</li>
+          <li><strong>Deposit:</strong> {sto.deposit.display} on the {carLabel(sto)}, {urus.deposit.display} on the Urus. Both are refundable and held separately from the rental.</li>
+          <li><strong>Miles:</strong> {perDay} a day, pooled. {threeDays} days is {perDay * threeDays} miles to use however you like. Past that, each mile is {usd(mileage.overagePerMile)}.</li>
+        </ul>
+
+        <p>
+          Our view: if the plan is {threeDays} days of dinners, beach clubs and friends in the back seat, the Urus saves {usd(threeGap)} on the {threeDays}-day total and is the better car for that trip. The {carLabel(sto)} earns its price when the driving is the reason you came. The full rate card is on our <a href="/pricing">pricing page</a>.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={urusInterior.src} srcset={urusInterior.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={urusInterior.width} height={urusInterior.height} alt={urusInterior.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The lower total is often the better booking because this cabin has room for the people, not only the driver.</figcaption>
+        </figure>
+
+        <figure class="not-prose my-10 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+          <blockquote class="text-[#0a0a0a]/80 leading-relaxed">
+            <p>“{testimonial.text}”</p>
+          </blockquote>
+          <figcaption class="mt-4 text-sm text-[#0a0a0a]/60">
+            <span class="font-semibold text-[#0a0a0a]">{testimonial.name}</span> — Google review
+          </figcaption>
+        </figure>
+
+        <h2 id="miami-days">Matching the car to the Miami day</h2>
+
+        <p>Most choices come down to who is in the car and what is in the trunk.</p>
+
+        <ul>
+          <li><strong>A morning drive over the Rickenbacker Causeway to Key Biscayne, two of you:</strong> the STO. This is the drive it was built for.</li>
+          <li><strong>Dinner in South Beach for four:</strong> the Urus. Everyone arrives together, and nobody folds into a footwell.</li>
+          <li><strong>Arriving with suitcases:</strong> the Urus. The STO takes a soft bag.</li>
+          <li><strong>Photos on Ocean Drive:</strong> the STO. Matte black, red trim and a rear wing photograph well from any angle.</li>
+          <li><strong>A summer afternoon storm:</strong> the Urus. {driveOf(urus)} is the calmer choice on wet roads.</li>
+          <li><strong>Dinner in Palm Beach and back without staying over:</strong> either car, with a plan for the miles. Palm Beach is about {palmEachWay} miles from downtown Miami each way, so the round trip runs past a single day's {perDay} miles. {palmExtra} extra miles at {usd(mileage.overagePerMile)} a mile is {usd(palmExtraCost)}. Book two days and the {twoDayMiles} pooled miles cover it.</li>
+        </ul>
+
+        <p>
+          Planning a full day in the STO? Our guide to <a href="/blog/rent-a-lamborghini-for-a-day-miami">renting a Lamborghini for a day in Miami</a> maps out routes that fit inside {perDay} miles.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={stoRear.src} srcset={stoRear.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={stoRear.width} height={stoRear.height} alt={stoRear.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">Ocean Drive is an STO day. The wing reads from the sidewalk, which is the photograph people actually take.</figcaption>
+        </figure>
+
+        <h2 id="both">Can you have both?</h2>
+
+        <p>
+          Yes, as two bookings at the published rates, subject to availability. One option worth pricing: the Urus for a {threeDays}-day stay and the STO for one of those days.
+        </p>
+
+        <ul>
+          <li>Urus, {threeDays} days: {usd(threeUrus.sub)}</li>
+          <li>{carLabel(sto)}, 1 day: {usd(sto.price)}</li>
+          <li>Together: {usd(splitSub)} before taxes, or {usd(splitWithTax)} with {taxPct}% taxes and fees</li>
+        </ul>
+
+        <p>
+          That compares with {usd(threeSto.sub)} before taxes ({usd(threeSto.withTax)} with them) for {threeDays} days in the STO alone. Each car carries its own deposit, its own {perDay} miles a day and its own delivery fee, and your quote shows all of it before anything is booked.
+        </p>
+
+        <p>
+          Somewhere in between? The {evoName} is {usd(evo.price)} a day with a softer ride than the STO. Our <a href="/blog/lamborghini-huracan-sto-vs-evo-rental-miami">Huracán STO vs EVO comparison</a> covers that choice, and every Lamborghini we rent is on the <a href="/lamborghini-rental-miami">Lamborghini rental Miami</a> page.
+        </p>
+
+        <p>
+          To book, choose a car and dates in the form at the top of this page. We reply with availability and the total, and nothing is booked until we confirm. Hours are {hoursSummary}.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={urusSide.src} srcset={urusSide.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={urusSide.width} height={urusSide.height} alt={urusSide.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">One stay can be the Urus for the days with people and luggage, and the STO for the day the drive is the reason.</figcaption>
+        </figure>
+
+        <h2 id="faq">Common questions</h2>
+
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+
+        <aside class="not-prose mt-12 rounded-2xl border border-black/10 bg-[#fafafa] p-6 flex flex-col sm:flex-row gap-5">
+          <img src="/favicon-96.png" width="64" height="64" alt="" aria-hidden="true"
+               loading="lazy" decoding="async"
+               class="w-16 h-16 rounded-full shrink-0 object-cover ring-1 ring-black/10" />
+          <div>
+            <p class="font-display font-bold text-lg">Robert Comella</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-1">Founder, {business.brandName}</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-3 leading-relaxed">
+              Robert founded Lussaro Collection in Miami and runs it hands-on — he answers the phone,
+              screens the renters and hands over the keys himself. The fleet started with a single
+              Mercedes-Maybach GLS 600 bought with his own savings. Every price, deposit and fee
+              quoted here is one he sets and honors personally.
+            </p>
+          </div>
+        </aside>
+
+        <aside class="not-prose mt-8 rounded-2xl border border-black/10 p-6">
+          <h2 class="font-display text-lg font-bold">Lussaro Collection</h2>
+          <dl class="mt-4 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt class="font-semibold">Address</dt>
+              <dd class="text-[#0a0a0a]/70">{addressLine}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Hours</dt>
+              <dd class="text-[#0a0a0a]/70">{hoursSummary}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Phone</dt>
+              <dd><a href={telHref} data-cta="blog_nap" class="text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]">{business.phoneDisplay}</a></dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Delivery</dt>
+              <dd class="text-[#0a0a0a]/70">{deliveryLine}</dd>
+            </div>
+          </dl>
+          <p class="mt-5">
+            <a href={mapsSearchUrl} target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 min-h-[48px] text-sm text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]">
+              Open {addressLine} in Google Maps
+            </a>
+          </p>
+        </aside>
+
+        <p class="not-prose mt-10 text-center">
+          <a href="#main" class="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm text-[#0a0a0a]/60 hover:text-[#e00e10] transition">
+            <span aria-hidden="true">↑</span> Back to top
+          </a>
+        </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <CtaBand
+    title={ctaTitle}
+    subtitle={ctaSubtitle}
+    message={waMessage}
+    car={sto.name}
+    quoteHref="#booking"
+    quoteLabel="Check dates"
+  />
+  <StickyMobileCta message={waMessage} car={sto.name} />
+</Layout>
