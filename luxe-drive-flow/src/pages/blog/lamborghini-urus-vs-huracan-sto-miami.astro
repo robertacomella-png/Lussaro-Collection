@@ -28,14 +28,14 @@ import Layout from '@/layouts/Layout.astro';
 import Nav from '@/components/site/Nav.astro';
 import CtaBand from '@/components/site/CtaBand.astro';
 import StickyMobileCta from '@/components/site/StickyMobileCta.astro';
-import RelatedPosts from '@/components/blog/RelatedPosts.astro';
 import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
 import { altFor } from '@/data/image-alt';
 import { cars } from '@/data/cars';
 import { carLabel } from '@/data/fleet';
 import { reviews } from '@/data/reviews';
 import { business, telHref, whatsappWith, addressLine, hoursSummary, mapsSearchUrl } from '@/data/business';
-import { rentalTerms, deliveryEachWaySummary, rateForDays } from '@/data/rental-terms';
+import { rentalTerms, rateForDays } from '@/data/rental-terms';
+import { downtownDeliveryEachWay } from '@/data/neighborhood-content';
 
 const bySlug = (s) => cars.find((c) => c.slug === s);
 
@@ -43,7 +43,12 @@ const sto = bySlug('huracan-sto');
 const urus = bySlug('lamborghini-urus');
 const evo = bySlug('huracan-evo');
 
-const { mileage, taxesAndFeesRate, collection } = rentalTerms;
+const { mileage, taxesAndFeesRate, collection, delivery } = rentalTerms;
+const miami = delivery.find((d) => d.area === 'Miami');
+const fll = delivery.find((d) => d.area === 'Fort Lauderdale');
+const downtown = downtownDeliveryEachWay;
+const miamiDeliveryLine = `Delivery is ${miami.display} each way in Miami, including Miami International, Brickell and South Beach.`;
+const deliveryLine = `${miamiDeliveryLine} Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale is ${fll.display} each way.`;
 const perDay = mileage.includedPerDay;
 const taxPct = Math.round(taxesAndFeesRate * 100);
 const tiers = sto.discountTiers;
@@ -149,7 +154,7 @@ const testimonial = reviews.find((r) => r.name === 'demarcus king');
 
 const linkClass = 'text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]';
 const ctaTitle = `Two Lamborghinis. <span class="text-[#ff1516]">One that fits the day.</span>`;
-const ctaSubtitle = `Delivery is ${deliveryEachWaySummary}. Send the car and the dates and we will confirm availability.`;
+const ctaSubtitle = deliveryLine;
 
 const toc = [
   { id: 'side-by-side', label: 'Side by side' },
@@ -179,7 +184,7 @@ const faqs = [
   },
   {
     q: 'Do you deliver the Urus and the Huracán STO?',
-    a: `Yes, to hotels, residences and offices. Delivery is ${deliveryEachWaySummary}. Miami Beach and Brickell are on the Miami fee. ${collection.summary}`,
+    a: `Yes, to hotels, residences and offices. ${deliveryLine} ${collection.summary}`,
   },
 ];
 
@@ -442,7 +447,7 @@ const faqSchema = {
         <p>Three things sit outside those totals:</p>
 
         <ul>
-          <li><strong>Delivery:</strong> {deliveryEachWaySummary}. {collection.summary}</li>
+          <li><strong>Delivery:</strong> {deliveryLine} {collection.summary}</li>
           <li><strong>Deposit:</strong> {sto.deposit.display} on the {carLabel(sto)}, {urus.deposit.display} on the Urus. Both are refundable and held separately from the rental.</li>
           <li><strong>Miles:</strong> {perDay} a day, pooled. {threeDays} days is {perDay * threeDays} miles to use however you like. Past that, each mile is {usd(mileage.overagePerMile)}.</li>
         </ul>
@@ -525,8 +530,6 @@ const faqSchema = {
           </div>
         ))}
 
-        <RelatedPosts currentSlug={SLUG} />
-
         <aside class="not-prose mt-12 rounded-2xl border border-black/10 bg-[#fafafa] p-6 flex flex-col sm:flex-row gap-5">
           <img src="/favicon-96.png" width="64" height="64" alt="" aria-hidden="true"
                loading="lazy" decoding="async"
@@ -560,7 +563,7 @@ const faqSchema = {
             </div>
             <div>
               <dt class="font-semibold">Delivery</dt>
-              <dd class="text-[#0a0a0a]/70">{deliveryEachWaySummary}. {collection.summary}</dd>
+              <dd class="text-[#0a0a0a]/70">{deliveryLine}</dd>
             </div>
           </dl>
           <p class="mt-5">
