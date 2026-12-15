@@ -61,6 +61,9 @@ import Nav from '@/components/site/Nav.astro';
         <section class="space-y-4">
           <h2 class="text-2xl font-semibold">5. Analytics & Advertising Tools</h2>
           <p>This site loads Google Tag Manager, which we use to manage measurement tags including Google Analytics. These tools collect usage data such as pages visited, approximate location, device and browser type, and how you arrived at the site. We use this to understand how the site is used and to measure our advertising.</p>
+          {/* Added 14 Dec 2026 with the owner's approval, when Clarity moved out of
+              GTM and began receiving events, traffic-source labels and lead ids. */}
+          <p>We also use Microsoft Clarity to see how visitors use the site. Clarity captures how you move through pages, such as clicks, taps and scrolling, as session recordings and heatmaps, and Microsoft collects this through first- and third-party cookies. Form fields are hidden in those recordings, and we never send Clarity your name, phone number or email address. When you send us a quote request, the recording of that visit is linked to the request by a reference number. Microsoft’s use of this data is covered by the <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener noreferrer" class="text-[#ff1516] hover:underline">Microsoft Privacy Statement</a>.</p>
           <p>You can opt out of Google Analytics across all sites using Google’s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" class="text-[#ff1516] hover:underline">browser opt-out add-on</a>, and manage Google ad personalisation in your <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer" class="text-[#ff1516] hover:underline">Google Ad Center</a>.</p>
         </section>
 

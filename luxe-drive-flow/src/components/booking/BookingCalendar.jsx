@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { business } from "@/data/business";
 import { rentalTerms } from "@/data/rental-terms";
 import { withAttribution } from "@/lib/attribution";
-import { trackLead } from "@/lib/track";
+import { trackLead, track } from "@/lib/track";
 
 const DAY_MS = 86400000;
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -194,6 +194,7 @@ export default function BookingCalendar({ pricePerDay = 0, carName = "", vehicle
     if (!start || (start && end)) { setStart(d); setEnd(null); return; }
     if (d <= start) { setStart(d); setEnd(null); return; }
     setEnd(d);
+    track("dates_selected", { car: carName, days: Math.round((d - start) / 86400000) });
   }
 
   const days = start && end ? Math.round((end - start) / DAY_MS) : start ? 1 : 0;

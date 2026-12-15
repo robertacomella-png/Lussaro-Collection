@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { rentalTerms } from "@/data/rental-terms";
 import { withAttribution } from "@/lib/attribution";
-import { trackLead } from "@/lib/track";
+import { trackLead, track } from "@/lib/track";
 
 const DAY_MS = 86400000;
 
@@ -224,7 +224,10 @@ export default function BookingRequestCard({
               type="date"
               value={end}
               min={start || todayISO()}
-              onChange={(e) => setEnd(e.target.value)}
+              onChange={(e) => {
+                setEnd(e.target.value);
+                if (start && e.target.value) track("dates_selected", { car: activeName, days: Math.round((new Date(e.target.value) - new Date(start)) / 86400000) });
+              }}
               className={FIELD}
               aria-label="Return date"
             />

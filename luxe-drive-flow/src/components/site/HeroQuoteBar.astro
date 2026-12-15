@@ -92,12 +92,15 @@ const field = 'w-full h-12 rounded-full bg-black/50 md:bg-black/40 max-md:backdr
 
 <script>
   import { withAttribution } from '@/lib/attribution';
-  import { trackLead } from '@/lib/track';
+  import { trackLead, track } from '@/lib/track';
   import { checkPhone, checkEmail } from '@/lib/contactCheck';
 
   const INVALID = '!ring-[#ff8a8a]';
 
   function setError(form, msg, ids = []) {
+    // Which fields failed, never what was typed: shows in Clarity whether real
+    // visitors are being turned away by the contact checks.
+    if (msg && ids.length) track('form_error', { form: 'hero-quote-form', field: ids.join(',') });
     const err = document.getElementById('hq-error');
     if (err) {
       err.textContent = msg || '';

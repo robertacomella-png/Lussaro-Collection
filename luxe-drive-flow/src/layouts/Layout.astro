@@ -77,16 +77,40 @@ const breadcrumb = breadcrumbFor(Astro.url.pathname, breadcrumbName);
       })();
     </script>
 
-    <!-- Google Tag Manager, Meta Pixel and Clarity (all via this container),
-         plus the OpenAI Pixel SDK. Deferred together so none of them compete
-         with the hero. Events pushed before the container arrives stay in
-         dataLayer and are processed when gtm.js runs; oaiq calls stay on the
-         stub queue until its SDK runs. -->
+    <!-- Google Tag Manager (Ads, GA4, Meta Pixel), Microsoft Clarity and the
+         OpenAI Pixel SDK. Deferred together so none of them compete with the
+         hero. Events pushed before the container arrives stay in dataLayer and
+         are processed when gtm.js runs; oaiq and clarity calls stay on their
+         stub queues until each SDK runs.
+
+         Clarity is loaded HERE, directly, since 14 Dec 2026 — not through GTM.
+         Ad blockers that block googletagmanager.com no longer take Clarity
+         with them, and its events, tags and lead id are all set from site code
+         (src/lib/clarity.js). The Clarity tag in the GTM container must be
+         deleted, or every visit is recorded twice. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
+      // Clarity's own queueing stub, installed at once so calls made before
+      // clarity.js arrives are kept and replayed rather than dropped.
+      window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+      function loadClarity() {
+        if (window.__clarityLoaded) return;
+        // Live domain only: local previews and Vercel preview deploys would
+        // otherwise land in the real Clarity project as fake visits. Off the
+        // live domain the stub simply queues, which is handy for checking
+        // what would be sent (window.clarity.q).
+        if (!/(^|\.)lussarocollection\.com$/.test(location.hostname)) return;
+        window.__clarityLoaded = true;
+        var c = document.createElement('script');
+        c.async = true;
+        c.src = 'https://www.clarity.ms/tag/wfcz7svg76';
+        var first = document.getElementsByTagName('script')[0];
+        first.parentNode.insertBefore(c, first);
+      }
       function loadThirdParties() {
         if (window.gtmLoaded) return;
         window.gtmLoaded = true;
+        loadClarity();
         if (typeof window.__loadOaiq === 'function') window.__loadOaiq();
         window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
         var f = document.getElementsByTagName('script')[0];
@@ -102,8 +126,8 @@ const breadcrumb = breadcrumbFor(Astro.url.pathname, breadcrumbName);
       });
 
       // For everyone else, wait for `load` before even scheduling idle work.
-      // The container pulls roughly 600 KB across GTM, the Meta Pixel, Clarity
-      // and Google Ads. Evaluating that on the main thread while the hero image
+      // The container pulls roughly 600 KB across GTM, the Meta Pixel and
+      // Google Ads, with Clarity alongside. Evaluating that on the main thread while the hero image
       // was sitting decoded and waiting to paint was adding ~1.2s of LCP element
       // render delay on mobile — the image itself downloads in 6.5ms. Firing on
       // a bare 3s idle timeout landed the tags squarely inside the paint window.
@@ -344,14 +368,32 @@ const breadcrumb = breadcrumbFor(Astro.url.pathname, breadcrumbName);
     <!-- Ad click ids and UTMs. Runs on the first view and again after every
          view transition (astro:page-load). The module guards its own errors. -->
     <script>
-      import { campaignFields, captureAttribution } from '@/lib/attribution';
+      import { campaignFields, captureAttribution, readAttribution } from '@/lib/attribution';
+      import { tagPageView } from '@/lib/clarity';
+      import { track } from '@/lib/track';
 
       function captureAdSource() {
         captureAttribution();
+        // Label this page view in Clarity: traffic source, campaign, landing
+        // page, page type and car. Read after capture so a fresh ad click is
+        // already the last touch.
+        tagPageView(readAttribution(), location.pathname);
+      }
+
+      // form_start: the first time someone clicks into a form, once per form
+      // per page. Every <form> on this site is a lead form, so one delegated
+      // listener covers all of them. Which field, never what was typed.
+      const startedForms = new WeakSet();
+      function onFormFocus(e) {
+        const form = e.target && e.target.form;
+        if (!form || startedForms.has(form)) return;
+        startedForms.add(form);
+        track('form_start', { form: form.id || form.dataset.source || 'form' });
       }
 
       if (!window.__lcAttrBound) {
         window.__lcAttrBound = true;
+        document.addEventListener('focusin', onFormFocus);
         document.addEventListener('astro:page-load', captureAdSource);
         window.lcCampaignFields = function () {
           try { return campaignFields(); }
@@ -383,6 +425,16 @@ const breadcrumb = breadcrumbFor(Astro.url.pathname, breadcrumbName);
             if (campaign[key]) payload[key] = campaign[key];
           }
           window.dataLayer.push(payload);
+          // Same event in Clarity, and keep this session's recording: a
+          // WhatsApp or call tap is a contact. Mirrors lib/clarity.js, which
+          // an inline script cannot import.
+          try {
+            if (typeof window.clarity === 'function') {
+              window.clarity('event', eventName);
+              window.clarity('set', 'cta_location', payload.cta_location);
+              window.clarity('upgrade', eventName);
+            }
+          } catch (err) {}
         }
         if (href.indexOf('wa.me') !== -1 || href.indexOf('api.whatsapp.com') !== -1) {
           pushClick('whatsapp_click');

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { track } from "@/lib/track";
 import { detectAR, launchAR as launchARFor } from "@/lib/ar";
 
 // The heavy 3D scene loads only when the viewer is opened.
@@ -16,10 +17,10 @@ export default function Car3DViewer() {
   const launchAR = () => launchARFor(arMode);
 
   useEffect(() => {
-    const openIt = () => setOpen(true);
+    const openIt = () => { setOpen(true); track("viewer_3d_open"); };
     const onClick = (e) => {
       const trigger = e.target.closest?.("[data-open-3d]");
-      if (trigger) { e.preventDefault(); setOpen(true); }
+      if (trigger) { e.preventDefault(); openIt(); }
     };
     const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
     window.addEventListener("open-3d", openIt);

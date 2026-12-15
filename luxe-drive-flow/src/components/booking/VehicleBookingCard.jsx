@@ -3,7 +3,7 @@ import { Gauge, Layers, BadgeCheck, CalendarDays } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { rentalTerms } from "@/data/rental-terms";
 import { withAttribution } from "@/lib/attribution";
-import { trackLead } from "@/lib/track";
+import { trackLead, track } from "@/lib/track";
 
 // The booking card on /cars/[slug], built to the Nov 2026 booking brief.
 //
@@ -114,7 +114,10 @@ export default function VehicleBookingCard({
     const to = range?.to && range.to > range.from ? toISO(range.to) : "";
     setStart(from);
     setEnd(to);
-    if (from && to) setCalOpen(false);
+    if (from && to) {
+      setCalOpen(false);
+      track("dates_selected", { car: carName, days: Math.round((range.to - range.from) / 86400000) });
+    }
   }
 
   async function onSubmit(e) {

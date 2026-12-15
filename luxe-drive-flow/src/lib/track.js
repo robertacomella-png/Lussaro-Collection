@@ -1,4 +1,5 @@
 import { toE164 } from './attribution.js';
+import { clarityEvent, clarityIdentify } from './clarity.js';
 
 // Conversion tracking — push standardized events into the GTM dataLayer.
 // Map these to the Meta Pixel (and any other tags) inside the GTM UI, so the
@@ -26,6 +27,9 @@ export function track(event, data = {}) {
   if (!w) return;
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event, ...data });
+  // Every site event goes to Microsoft Clarity too, under the same name, so
+  // recordings can be filtered by what people did (see lib/clarity.js).
+  clarityEvent(event, data);
 }
 
 export const trackWhatsApp = (location, extra = {}) =>
@@ -86,6 +90,8 @@ export const trackLead = (extra = {}) => {
     }
     const { event: genEvent, ...genData } = events.generate_lead;
     track(genEvent, genData);
+    // Link this visitor's Clarity recording to the lead's dashboard id.
+    clarityIdentify(genData.transaction_id);
     // GTM keeps dataLayer values across events. Drop user_data after the
     // Google tag has seen this push so a later whatsapp_click or call_click
     // does not inherit the email and phone.

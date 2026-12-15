@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/track";
 import { getImageKitSrc, getImageKitSrcSet } from "@/lib/imageKit";
 
 // Swipeable photo carousel for a car's images (dots, snap, morph target on first image).
@@ -9,6 +10,14 @@ export default function CarGallery({ images = [], name = "", slug = "", alts = [
   const trackRef = useRef(null);
   const [active, setActive] = useState(0);
   const imgs = images.length ? images : [];
+  // car_photos_browsed: the first swipe past the first photo, once per page.
+  const browsedRef = useRef(false);
+  useEffect(() => {
+    if (active > 0 && !browsedRef.current) {
+      browsedRef.current = true;
+      track("car_photos_browsed", { car: slug });
+    }
+  }, [active, slug]);
 
   useEffect(() => {
     const t = trackRef.current;
