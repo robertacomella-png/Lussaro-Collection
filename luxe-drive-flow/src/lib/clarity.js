@@ -1,6 +1,6 @@
 // Microsoft Clarity — the site side of it (owner's request, 14 Dec 2026).
 //
-// Clarity is loaded directly by Layout.astro (project wfcz7svg76), not through
+// Clarity is loaded directly by Layout.astro (project zt4g3qmawg), not through
 // GTM, so ad blockers that only block googletagmanager.com no longer take it
 // with them. Layout installs the standard `window.clarity` queueing stub in
 // <head>, so every call here is safe before clarity.js arrives: it is queued,
