@@ -1,0 +1,76 @@
+---
+// "What it costs, all in": one worked example, every line on the page, so the
+// visitor sees the whole bill before they message. Nothing here is typed in:
+// the rate is the car's 3-Day Deal (three-day-deals.json via cars.js), taxes
+// and fees are rentalTerms.taxesAndFeesRate, delivery is the Miami fee, and
+// collection is shown as "about" the same, because rental-terms.js says it is
+// only typically the same. The deposit is listed apart from the total because
+// it is returned.
+import { getCar } from '@/data/cars';
+import { rentalTerms, rateForDays } from '@/data/rental-terms';
+import { publicName, usd } from '@/lib/hub';
+import { whatsappWith } from '@/data/business';
+
+const { slug = 'huracan-evo-spyder', days = 3, page = '' } = Astro.props;
+
+const car = getCar(slug);
+const miami = rentalTerms.delivery.find((d) => d.area === 'Miami');
+const perDay = days >= 3 && car.threeDayDeal ? car.threeDayDeal : rateForDays(car.price, days, car.discountTiers).perDay;
+const rental = perDay * days;
+const taxes = Math.round(rental * rentalTerms.taxesAndFeesRate * 100) / 100;
+const total = rental + taxes + miami.fee * 2;
+const money = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+const miles = rentalTerms.mileage.includedPerDay * days;
+const wa = whatsappWith(`Hi, I'd like a quote for the ${publicName(car)}, ${days} days in Miami.`, { car: car.name, page });
+
+const rows = [
+  { label: `${days} days at ${usd(perDay)} a day`, note: perDay < car.price ? `The ${days}-day rate. One day is ${usd(car.price)}.` : '', amount: money(rental) },
+  { label: `Taxes and fees (${Math.round(rentalTerms.taxesAndFeesRate * 100)}%)`, note: '', amount: money(taxes) },
+  { label: 'Delivery to your hotel', note: '', amount: miami.display },
+  { label: 'Collection at the end', note: 'Typically the same fee as delivery.', amount: `about ${miami.display}` },
+];
+---
+<section class="bg-white text-[#0a0a0a] py-20 md:py-24" aria-labelledby="all-in-heading">
+  <div class="max-w-3xl mx-auto px-5 md:px-8">
+    <div class="reveal mb-8">
+      <p class="text-[#e00e10] tracking-[0.3em] uppercase text-xs mb-4">No surprises</p>
+      <h2 id="all-in-heading" class="font-display text-3xl md:text-4xl font-bold tracking-tight">What it costs, all in.</h2>
+      <p class="text-[#0a0a0a]/60 text-base md:text-lg leading-relaxed mt-3">One real example: the {publicName(car)}, {days} days in Miami.</p>
+    </div>
+
+    <div class="reveal rounded-3xl bg-[#0a0a0a] text-white p-6 md:p-10">
+      <dl class="divide-y divide-white/10">
+        {rows.map((r) => (
+          <div class="flex items-start justify-between gap-6 py-4 first:pt-0">
+            <dt>
+              <span class="font-medium">{r.label}</span>
+              {r.note && <span class="block text-sm text-white/60 mt-1">{r.note}</span>}
+            </dt>
+            <dd class="font-medium whitespace-nowrap">{r.amount}</dd>
+          </div>
+        ))}
+        <div class="flex items-baseline justify-between gap-6 pt-5">
+          <dt class="font-display text-lg md:text-xl font-bold">Estimated total</dt>
+          <dd class="font-display text-2xl md:text-3xl font-bold text-[#ff1516] whitespace-nowrap">about {usd(Math.round(total))}</dd>
+        </div>
+      </dl>
+
+      <div class="mt-8 rounded-2xl bg-white/[0.06] ring-1 ring-white/10 p-5 md:p-6">
+        <p class="text-sm font-semibold uppercase tracking-[0.15em] text-white/60 mb-3">Also good to know</p>
+        <ul class="space-y-2 text-white/80 leading-relaxed">
+          <li><span class="text-white font-medium">{car.deposit.display} refundable deposit</span>, held apart from the total and returned after the car is inspected.</li>
+          <li><span class="text-white font-medium">{miles} miles included</span>, pooled across the {days} days. Extra miles are ${rentalTerms.mileage.overagePerMile} each.</li>
+          <li><span class="text-white font-medium">Insurance is not in the total.</span> Use your own policy that covers the rental, or buy a daily policy from us at booking.</li>
+          <li><span class="text-white font-medium">{car.minimumAge}+</span> with a valid driver's license.</li>
+        </ul>
+      </div>
+
+      <div class="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
+        <a href={wa} data-cta="landing_all_in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white text-black px-7 py-4 rounded-full font-semibold hover:bg-[#ff1516] transition">
+          Get your quote on WhatsApp <span class="w-2 h-2 rounded-full bg-[#1f7a3f]" aria-hidden="true"></span>
+        </a>
+        <p class="text-sm text-white/60">Your quote confirms every figure before you book.</p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,6 +1,8 @@
 ---
 import { depositException } from '@/data/cars';
 import LandingLayout from '@/layouts/LandingLayout.astro';
+import YourDayInMiami from '@/components/landing/YourDayInMiami.astro';
+import AllInCost from '@/components/landing/AllInCost.astro';
 import { rentalTerms, deliveryEachWaySummary, discountSummary } from '@/data/rental-terms';
 import { fleet } from '@/data/fleet';
 
@@ -53,8 +55,21 @@ const faqSchema = {
   h1="Exotic Car Rental Miami"
   intro={`Tell us the dates and where you are, and the car arrives at your hotel, home or the airport. Delivery is from ${miamiDelivery.display} each way.`}
   ctaTitle="Reserve your Miami exotic"
+  heroImage="/cars/ferrari-sf90-rental-miami-front-quarter.jpg"
+  heroFocus="center 72%"
+  heroCinematic
+  heroMarques={['Lamborghini', 'Ferrari', 'Rolls-Royce', 'Porsche']}
+  heroRating
+  heroShowroom
+  heroQuote="exotic_hero"
+  only={['huracan-sto', 'huracan-evo-spyder', 'lamborghini-urus', 'huracan-evo', 'sf90', 'porsche-911-turbo-s', 'mercedes-maybach-gls-600', 'mercedes-maybach-s580', 'mercedes-amg-g63', 'rolls-royce-cullinan']}
   schema={[faqSchema]}
 >
+  <Fragment slot="after-fleet">
+    <YourDayInMiami />
+    <AllInCost page="/exotic-car-rental-miami" />
+  </Fragment>
+
   <h2>Renting an exotic car in Miami</h2>
   <p>We keep a deliberately small fleet and bring the cars to you rather than asking you to come to a counter. Rates begin at ${low} a day for the Mercedes-Benz S580 and reach ${high} for the Ferrari SF90, with {mileage.includedPerDay} miles a day included on every one. Message us and we'll confirm availability.</p>
   <p>Delivery covers hotels, homes, offices and both airports — {deliveryEachWaySummary}, with collection at the end charged separately at typically the same fee. Deposits, cancellation and the rest sit on the <a href="/pricing">rate card</a>.</p>

@@ -1,0 +1,90 @@
+---
+// "Your day in Miami": four scenes from a rental, each on a real photo of the
+// car in the fleet. Sells the day before the spec sheet.
+//
+// Every fact comes from the data files: prices and specs from cars.js, the
+// delivery fee from rental-terms.js, alt text from image-alt.js. No customer
+// history and no claims about how often anything happens. The scenes describe
+// what the renter can do, not what other people did.
+import { getCar } from '@/data/cars';
+import { rentalTerms } from '@/data/rental-terms';
+import { altFor } from '@/data/image-alt';
+import { getImageKitSrc, getImageKitSrcSet } from '@/lib/imageKit';
+import { publicName, usd } from '@/lib/hub';
+
+const miami = rentalTerms.delivery.find((d) => d.area === 'Miami');
+const sf90 = getCar('sf90');
+const spyder = getCar('huracan-evo-spyder');
+const porsche = getCar('porsche-911-turbo-s');
+const cullinan = getCar('rolls-royce-cullinan');
+const sto = getCar('huracan-sto');
+
+const scenes = [
+  {
+    car: sf90,
+    photo: '/cars/ferrari-sf90-rental-miami-arrival.jpg',
+    title: "It's at the door when you come down.",
+    body: `We bring the car to your hotel, home or office, or to the airport. Delivery in Miami is ${miami.display} each way, agreed before you book.`,
+  },
+  {
+    car: spyder,
+    photo: '/cars/lamborghini-huracan-evo-spyder-rental-miami-roof-down.jpg',
+    title: 'Roof down on Ocean Drive.',
+    body: `The ${publicName(spyder)} and the ${publicName(porsche)} are the open cars. Take Collins Avenue north with the roof down and the ocean on your right.`,
+  },
+  {
+    car: cullinan,
+    photo: '/cars/rolls-royce-cullinan-rental-miami-coach-door-open.jpg',
+    title: 'Dinner starts at the curb.',
+    body: 'Rear-hinged coach doors and a V12 you can barely hear. The valet opens the door and the evening has begun.',
+  },
+  {
+    car: sto,
+    photo: '/cars/lamborghini-huracan-sto-rental-miami-side-profile.jpg',
+    title: 'Then the long way home.',
+    body: `The Huracán STO is track-bred and homologated for the street: ${sto.power} hp, 0–60 in ${sto.zeroToSixty.replace('s', ' seconds')}. Your ${rentalTerms.mileage.includedPerDay} miles a day are pooled, so take the causeway twice.`,
+  },
+];
+---
+<section class="bg-black text-white py-20 md:py-28" aria-labelledby="your-day-heading">
+  <div class="max-w-7xl mx-auto px-5 md:px-8">
+    <div class="reveal max-w-2xl mb-12 md:mb-16">
+      <p class="text-[#ff1516] tracking-[0.3em] uppercase text-xs mb-4">Your day in Miami</p>
+      <h2 id="your-day-heading" class="font-display text-3xl md:text-5xl font-bold tracking-tight">What renting one actually looks like.</h2>
+      <p class="text-white/60 text-base md:text-lg leading-relaxed mt-4">From the moment the car arrives to the drive home.</p>
+    </div>
+
+    <ol class="grid gap-6 md:grid-cols-2 md:gap-8 list-none p-0 m-0">
+      {scenes.map((s, i) => (
+        <li class="reveal group rounded-3xl overflow-hidden bg-[#0f0f0f] ring-1 ring-white/10">
+          <a href={`/cars/${s.car.slug}`} class="block">
+            <div class="relative aspect-[3/2] overflow-hidden">
+              <img
+                src={getImageKitSrc(s.photo, 1200)}
+                srcset={getImageKitSrcSet(s.photo)}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                alt={altFor(s.photo)}
+                width="1200"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover transition duration-700 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              />
+              <span class="absolute top-4 left-4 rounded-full bg-black/70 px-3 py-1 text-xs font-medium tracking-wide text-white" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <div class="p-6 md:p-8">
+              <h3 class="font-display text-xl md:text-2xl font-bold tracking-tight">{s.title}</h3>
+              <p class="text-white/65 leading-relaxed mt-3">{s.body}</p>
+              <p class="mt-5 text-sm text-white/60">
+                <span class="text-white font-medium">{publicName(s.car)}</span>
+                <span aria-hidden="true"> · </span>
+                <span class="text-[#ff1516] font-semibold">{usd(s.car.price)}</span>/day
+                <span class="ml-2 underline decoration-white/40 underline-offset-4 group-hover:decoration-white">See the car</span>
+              </p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

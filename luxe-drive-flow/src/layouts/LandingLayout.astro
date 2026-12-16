@@ -9,6 +9,8 @@ import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
 import FleetGrid from '@/components/fleet/FleetGrid.jsx';
 import LeadForm from '@/components/site/LeadForm.jsx';
 import { business, telHref, whatsappWith } from '@/data/business';
+import GoogleRatingBadge from '@/components/reviews/GoogleRatingBadge.astro';
+import HeroQuoteBar from '@/components/site/HeroQuoteBar.astro';
 
 const {
   title,
@@ -26,6 +28,22 @@ const {
   // pages that do not set it render exactly as before. Give a page its own
   // image when it should not look like a sibling in a search result.
   heroImage = 'https://ik.imagekit.io/8i3ae7fac/cars-14.jpg',
+  // How much of the hero photo shows through. 0.3 is what every landing page
+  // has always used; a page with a bright, clean shot can raise it.
+  heroOpacity = 0.3,
+  // Show the Google rating pill under the hero buttons, linked to the listing.
+  heroRating = false,
+  // Put the homepage's inline quote form (name, phone, email, car) in the hero
+  // in place of the WhatsApp and Call pair. Value is the lead `source`.
+  heroQuote = '',
+  // Full-screen hero: the photo at full strength with a dark wash only behind
+  // the text (left on desktop, bottom on phones), a bigger headline and a
+  // marque line. Off by default, so other landing pages are unchanged.
+  heroCinematic = false,
+  // Show the showroom pill beside the rating pill (cinematic hero only).
+  heroShowroom = false,
+  heroMarques = [],
+  heroFocus = 'center',
   // Absolute og:image. Omitted pages keep Layout's default.
   image = '',
   // Hubs can override the reserve line. The default confirms availability
@@ -60,8 +78,56 @@ const wa = whatsappWith(waMessage, { page: waPage });
   <Nav />
 
   <!-- HERO -->
+  {heroCinematic ? (
+    <header class="relative bg-black flex flex-col lg:min-h-[70svh] pb-10 lg:pb-0 overflow-hidden">
+      {/* Laid out like the homepage hero. Phones and tablets: the car fills the top of the
+          screen and the text and form sit under it on black. md and up: the
+          photo is full-bleed, the headline and the line under it sit at the
+          top over the sky, the marques, form and pills sit at the foot, and
+          the car is left clear between them. The top scrim is measured: over the
+          SF90's skyline at 1440x900 the headline is 6.13:1 at its worst pixel
+          and the full-white tag line clears 4.5:1, without the text shadow. */}
+      <div class="relative h-[46svh] min-h-[300px] lg:absolute lg:inset-0 lg:h-auto lg:min-h-0">
+        <img src={heroSrc} alt={altFor(heroImage)} fetchpriority="high" class="absolute inset-0 w-full h-full object-cover" style={`object-position:${heroFocus}`} />
+        <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent lg:hidden"></div>
+        <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black to-transparent lg:hidden"></div>
+        <div class="absolute inset-0 hidden lg:block pointer-events-none" style="background: linear-gradient(to bottom, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.68) 25%, rgba(0,0,0,0) 50%), linear-gradient(to top, rgba(0,0,0,0.70) 0%, rgba(0,0,0,0) 30%);"></div>
+      </div>
+      <div class="relative z-10 w-full lg:flex-1 flex flex-col max-w-7xl mx-auto px-5 lg:px-8 -mt-10 lg:mt-0 lg:pt-[13svh] lg:pb-10">
+        <div>
+          <h1 class="font-display text-5xl font-bold leading-[1.02] tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.5)] lg:whitespace-nowrap lg:text-[clamp(2rem,5.4vw,5.25rem)] lg:-ml-[0.035em]">{h1}</h1>
+          <p class="mt-3 lg:mt-4 text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.8)] tracking-[0.35em] uppercase text-[10px] lg:text-[11px] font-semibold">Lussaro Collection · Miami</p>
+          <p class="lg:hidden text-white/80 max-w-xl text-base leading-relaxed mt-4">{intro}</p>
+        </div>
+        <div class="mt-8 lg:mt-auto lg:pt-10">
+          {heroMarques.length > 0 && (
+            <p class="mb-5 lg:hidden text-white/80 text-sm font-light whitespace-nowrap">
+              {heroMarques.map((m, i) => (<>{i > 0 && <span class="text-white/50 px-2" aria-hidden="true">·</span>}{m}</>))}
+            </p>
+          )}
+          <div class="max-w-6xl">
+            <HeroQuoteBar source={heroQuote || 'landing_hero'} />
+          </div>
+        {(heroRating || heroShowroom) && (
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            {heroRating && <GoogleRatingBadge href={business.googleProfileLink} />}
+            {heroShowroom && (
+              // Owner's wording, 16 Dec 2026. Opens the Google Maps listing for
+              // directions; address and link come from business.js.
+              <a href={business.googleMaps} target="_blank" rel="noopener noreferrer" class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-[14px] max-[400px]:text-[13px] text-white hover:border-white/40 transition-colors" title={`${business.street}, ${business.city}, ${business.region} ${business.postalCode}`}>
+                <svg class="w-4 h-4 shrink-0 text-[#ff1516]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+                <span class="font-medium whitespace-nowrap">Visit our showroom in Brickell</span>
+                <span class="underline decoration-white/40 underline-offset-4 whitespace-nowrap border-l border-white/20 pl-2">Directions</span>
+              </a>
+            )}
+          </div>
+        )}
+        </div>
+      </div>
+    </header>
+  ) : (
   <header class="relative bg-black pt-28 md:pt-36 pb-16 md:pb-20 overflow-hidden">
-    <div class="absolute inset-0 opacity-30">
+    <div class="absolute inset-0" style={`opacity:${heroOpacity}`}>
       <img src={heroSrc} alt={altFor(heroImage)} class="w-full h-full object-cover" />
       <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black"></div>
     </div>
@@ -70,7 +136,11 @@ const wa = whatsappWith(waMessage, { page: waPage });
       <h1 class="font-display text-4xl md:text-6xl font-bold tracking-tight text-white max-w-4xl">{h1}</h1>
       <p class="text-white/65 max-w-3xl text-base md:text-lg leading-relaxed mt-5">{intro}</p>
 
-      {bookingCar ? (
+      {heroQuote ? (
+        <div class="mt-8 max-w-6xl">
+          <HeroQuoteBar source={heroQuote} />
+        </div>
+      ) : bookingCar ? (
         <BlogBookingCta
           car={bookingCar}
           source={bookingSource}
@@ -80,16 +150,22 @@ const wa = whatsappWith(waMessage, { page: waPage });
         />
       ) : (
         <div class="mt-8 flex flex-col sm:flex-row gap-3 max-w-md">
-          <a href={wa} data-cta="landing_hero" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 bg-white text-black px-7 py-4 rounded-full font-semibold hover:bg-[#ff1516] transition">
+          <a href={wa} data-cta="landing_hero" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white text-black px-6 py-4 rounded-full font-semibold hover:bg-[#ff1516] transition">
             Reserve on WhatsApp <span class="w-2 h-2 rounded-full bg-[#1f7a3f]"></span>
           </a>
-          <a href={telHref} data-cta="landing_hero" class="flex-1 inline-flex items-center justify-center border border-white/25 text-white px-7 py-4 rounded-full font-medium hover:border-[#e00e10] hover:text-[#e00e10] transition">
+          <a href={telHref} data-cta="landing_hero" class="flex-1 inline-flex items-center justify-center whitespace-nowrap border border-white/25 text-white px-6 py-4 rounded-full font-medium hover:border-[#e00e10] hover:text-[#e00e10] transition">
             Call Now
           </a>
         </div>
       )}
+      {heroRating && (
+        <div class="mt-5">
+          <GoogleRatingBadge href={business.googleProfileLink} />
+        </div>
+      )}
     </div>
   </header>
+  )}
 
   <!-- FLEET -->
   <section class="bg-[#ffffff] text-[#0a0a0a] py-16 md:py-20">
@@ -107,6 +183,10 @@ const wa = whatsappWith(waMessage, { page: waPage });
       )}
     </div>
   </section>
+
+  <!-- Optional full-width sections between the fleet and the prose. Pages
+       that pass nothing here render exactly as before. -->
+  <slot name="after-fleet" />
 
   <!-- SEO CONTENT -->
   <section class="bg-[#ffffff] text-[#0a0a0a] pb-20 md:pb-24">
