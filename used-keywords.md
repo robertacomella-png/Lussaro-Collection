@@ -12,6 +12,7 @@ This is what stops the site competing with itself — the failure mode where two
 
 | Primary keyword | Used on | Date | Cluster |
 |---|---|---|---|
+| how much to rent a ferrari | [/blog/how-much-to-rent-a-ferrari-miami](../luxe-drive-flow/src/pages/blog/how-much-to-rent-a-ferrari-miami.astro) | 2026-12-16 | Ferrari |
 | road trips from miami | [/blog/road-trips-from-miami](../luxe-drive-flow/src/pages/blog/road-trips-from-miami.astro) | 2026-12-02 | Road trips |
 | mercedes s class rental | [/blog/mercedes-s-class-rental-miami](../luxe-drive-flow/src/pages/blog/mercedes-s-class-rental-miami.astro) | 2026-12-01 | S-Class |
 | how much to rent a rolls royce | [/blog/how-much-to-rent-a-rolls-royce-miami](../luxe-drive-flow/src/pages/blog/how-much-to-rent-a-rolls-royce-miami.astro) | 2026-11-30 | Rolls-Royce |
@@ -33,6 +34,23 @@ This is what stops the site competing with itself — the failure mode where two
 ---
 
 ## Detail
+
+### how much to rent a ferrari
+**Post:** `/blog/how-much-to-rent-a-ferrari-miami`
+**Date:** December 16, 2026
+
+**Secondaries used:**
+- rent a ferrari for a day *(170/mo, Keyword Planner, competition LOW, pulled 2026-12-16)*
+- sf90 rental *(40/mo, Keyword Planner, ads competition MEDIUM)*
+- ferrari sf90 rental *(30/mo, Keyword Planner, ads competition MEDIUM)*
+- ferrari sf90 rental price *(10/mo, Keyword Planner, competition LOW)*
+- how much does it cost to rent a ferrari in miami *(no Keyword Planner volume on file; the Miami totals cover it)*
+
+**Why this primary:** informational cost query, 320/mo, Google Ads Keyword Planner (US, account 3703080042, historical metrics pulled 2026-12-16), ads competition LOW (index 18). SE Ranking trial had ended that morning, so there is no KD. No page targeted the cost phrasing. `/cars/sf90` keeps the commercial Ferrari SF90 term. "ferrari rental miami" and "rent a ferrari in miami" stay open for a future landing page.
+
+**Do not reuse.** Close variants that return the same SERP — "rent a ferrari for a day", "sf90 rental", "ferrari sf90 rental", and "ferrari sf90 rental price" — stay with this post as secondaries. They are not a second primary.
+
+---
 
 ### road trips from miami
 **Post:** `/blog/road-trips-from-miami`
