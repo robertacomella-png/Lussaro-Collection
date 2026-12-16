@@ -9,6 +9,8 @@
 // What the site tells Clarity:
 //   events  — every event track.js sends to the dataLayer, under the same name,
 //             plus the click listener's whatsapp_click / call_click.
+//   clicks  — every other link, button and FAQ tap, named by where it sits
+//             and what it says (nav_click, faq_open, car_link_click...).
 //   upgrade — sessions with a lead, call, WhatsApp tap, form start
 //             or picked dates are marked so Clarity always keeps their recording.
 //   tags    — traffic source, campaign, landing page, page type, car.
@@ -38,7 +40,7 @@ export const UPGRADE_EVENTS = Object.freeze([
 // Clarity events carry no properties, so the few safe details an event has
 // ride along as tags named after it, e.g. form_error_field = hq-phone or
 // dates_selected_days = 3. An allowlist: nothing a visitor typed is ever here.
-const DETAIL_KEYS = Object.freeze(['field', 'form', 'car', 'vehicle', 'days', 'cta_location', 'lead_source']);
+const DETAIL_KEYS = Object.freeze(['field', 'form', 'car', 'vehicle', 'days', 'cta_location', 'lead_source', 'label', 'to']);
 
 export function clarityEvent(name, data) {
   try {
@@ -151,6 +153,90 @@ export function tagPageView(attribution, pathname) {
       claritySet('first_source', trafficSource(first));
       claritySet('landing_page', pathOf(first.landing_page));
     }
+  } catch {
+    // ignore
+  }
+}
+
+// ── Click names ─────────────────────────────────────────────────────────────
+// Every link, button and FAQ question gets a Clarity event, so recordings can
+// be filtered by what was tapped: nav_click with nav_click_label = Fleet,
+// faq_open with faq_open_label = "What is the security deposit...", and so on.
+// Call and WhatsApp links are skipped: the layout's own listener already sends
+// them as call_click / whatsapp_click with their data-cta location.
+// Labels come from the element's own text or aria-label, never from a field.
+
+const OWN_HOST = /(^|\.)lussarocollection\.com$|^localhost$|^127\.0\.0\.1$/;
+
+export function cleanLabel(text) {
+  return String(text || '')
+    .replace(/[\u2190-\u21ff\u2039\u203a\u25c6\u2192+]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+}
+
+// Pure: takes a plain description of the clicked element, returns the event
+// to send ({ name, label, to }) or null. clickInfo() builds the description.
+export function describeClick(info) {
+  const i = info || {};
+  const href = String(i.href || '');
+  if (i.cta || /^tel:/i.test(href) || /wa\.me|whatsapp\.com/i.test(href)) return null;
+  const label = cleanLabel(i.ariaLabel || i.text);
+
+  if (i.tag === 'summary') return i.detailsOpen ? null : { name: 'faq_open', label };
+  if (i.submit) return { name: 'submit_click', label, form: i.formId || undefined };
+
+  if (i.tag === 'a' && href) {
+    if (href.startsWith('#')) return { name: i.inNav ? 'nav_click' : i.inFooter ? 'footer_click' : 'jump_click', label, to: href };
+    let url;
+    try {
+      url = new URL(href, 'https://www.lussarocollection.com');
+    } catch {
+      return null;
+    }
+    if (!/^https?:$/.test(url.protocol)) return null;
+    if (!OWN_HOST.test(url.hostname)) return { name: 'outbound_click', label, to: url.hostname.replace(/^www\./, '') };
+    const to = url.pathname;
+    if (i.inNav) return { name: 'nav_click', label, to };
+    if (i.inFooter) return { name: 'footer_click', label, to };
+    if (to.startsWith('/cars/')) return { name: 'car_link_click', label, to };
+    return { name: 'link_click', label, to };
+  }
+
+  if (i.tag === 'button' || i.role === 'button') {
+    return { name: i.inNav ? 'nav_click' : i.inFooter ? 'footer_click' : 'button_click', label };
+  }
+  return null;
+}
+
+const CLICKABLE = 'a[href],button,summary,[role="button"],input[type="submit"]';
+
+export function clickInfo(el) {
+  const tag = el.tagName.toLowerCase();
+  const type = (el.getAttribute('type') || (tag === 'button' ? 'submit' : '')).toLowerCase();
+  const form = el.form || el.closest('form');
+  return {
+    tag: tag === 'input' ? 'button' : tag,
+    role: el.getAttribute('role') || '',
+    href: tag === 'a' ? el.getAttribute('href') : '',
+    cta: el.dataset ? el.dataset.cta : undefined,
+    text: tag === 'input' ? el.value : el.textContent,
+    ariaLabel: el.getAttribute('aria-label') || el.getAttribute('title') || '',
+    submit: (tag === 'button' || tag === 'input') && type === 'submit' && !!form,
+    formId: form ? form.id || (form.dataset && form.dataset.source) || '' : '',
+    detailsOpen: tag === 'summary' && !!(el.parentElement && el.parentElement.open),
+    inNav: !!el.closest('nav, header nav, [data-nav]'),
+    inFooter: !!el.closest('footer'),
+  };
+}
+
+export function onClickForClarity(e) {
+  try {
+    const el = e.target && e.target.closest && e.target.closest(CLICKABLE);
+    if (!el) return;
+    const ev = describeClick(clickInfo(el));
+    if (ev) clarityEvent(ev.name, { label: ev.label, to: ev.to, form: ev.form });
   } catch {
     // ignore
   }

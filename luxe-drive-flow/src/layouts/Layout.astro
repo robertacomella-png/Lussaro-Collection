@@ -369,7 +369,7 @@ const breadcrumb = breadcrumbFor(Astro.url.pathname, breadcrumbName);
          view transition (astro:page-load). The module guards its own errors. -->
     <script>
       import { campaignFields, captureAttribution, readAttribution } from '@/lib/attribution';
-      import { tagPageView } from '@/lib/clarity';
+      import { onClickForClarity, tagPageView } from '@/lib/clarity';
       import { track } from '@/lib/track';
 
       function captureAdSource() {
@@ -394,6 +394,8 @@ const breadcrumb = breadcrumbFor(Astro.url.pathname, breadcrumbName);
       if (!window.__lcAttrBound) {
         window.__lcAttrBound = true;
         document.addEventListener('focusin', onFormFocus);
+        // Names every other link, button and FAQ tap for Clarity (lib/clarity.js).
+        document.addEventListener('click', onClickForClarity, { capture: true, passive: true });
         document.addEventListener('astro:page-load', captureAdSource);
         window.lcCampaignFields = function () {
           try { return campaignFields(); }
