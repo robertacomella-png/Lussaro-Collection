@@ -16,6 +16,18 @@
 
 export const posts = [
   {
+    slug: 'how-much-to-rent-a-ferrari-miami',
+    title: 'How Much to Rent a Ferrari in Miami: SF90 Prices and Real Totals',
+    excerpt:
+      'What the Ferrari SF90 costs per day in Miami, how the rate drops on a longer booking, and the total once tax is on the bill.',
+    published: '2026-12-16',
+    updated: '2026-12-16',
+    hero: '/cars/ferrari-sf90-rental-miami-front-angle.jpg',
+    cluster: 'Ferrari',
+    readingMinutes: 6,
+    relatedCars: ['sf90', 'huracan-sto', 'huracan-evo', 'huracan-evo-spyder', 'porsche-911-turbo-s'],
+  },
+  {
     slug: 'road-trips-from-miami',
     title: 'Road Trips From Miami: Five Drives, Priced Out by the Mile',
     excerpt:

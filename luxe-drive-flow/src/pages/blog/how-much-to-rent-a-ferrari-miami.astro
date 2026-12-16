@@ -1,0 +1,627 @@
+---
+// How much to rent a Ferrari in Miami. Informational cost guide on
+// template.astro. Every rate, tax, delivery fee, deposit, mile and horsepower
+// renders from fleet.js, cars.js, rental-terms.js and neighborhood-content.js.
+// The hero source is already 3:2, so the ladder is a cover resize of the
+// whole frame and the car stays in shot. OG is 1200x630, also with the car
+// fully in frame.
+
+// KEYWORD CLUSTER — must match the entry in /used-keywords.md
+//   PRIMARY:    how much to rent a ferrari
+//   SECONDARY:  rent a ferrari for a day,
+//               sf90 rental,
+//               ferrari sf90 rental,
+//               ferrari sf90 rental price,
+//               how much does it cost to rent a ferrari in miami
+//   /cars/sf90 keeps the commercial Ferrari SF90 term.
+//   "ferrari rental miami" stays free for a future landing page.
+
+import Layout from '@/layouts/Layout.astro';
+import Nav from '@/components/site/Nav.astro';
+import CtaBand from '@/components/site/CtaBand.astro';
+import StickyMobileCta from '@/components/site/StickyMobileCta.astro';
+import BlogBookingCta from '@/components/blog/BlogBookingCta.astro';
+import { altFor } from '@/data/image-alt';
+import { cars } from '@/data/cars';
+import { carLabel } from '@/data/fleet';
+import { reviews } from '@/data/reviews';
+import { business, telHref, whatsappWith, addressLine, hoursSummary } from '@/data/business';
+import { rentalTerms, rateForDays } from '@/data/rental-terms';
+import { downtownDeliveryEachWay } from '@/data/neighborhood-content';
+
+const bySlug = (s) => cars.find((c) => c.slug === s);
+const sf90 = bySlug('sf90');
+const sto = bySlug('huracan-sto');
+const evo = bySlug('huracan-evo');
+const spyder = bySlug('huracan-evo-spyder');
+const porsche = bySlug('porsche-911-turbo-s');
+
+const { deposit, mileage, cancellation, taxesAndFeesRate, delivery, collection, insurance } = rentalTerms;
+const perDay = mileage.includedPerDay;
+const taxPct = Math.round(taxesAndFeesRate * 100);
+const miami = delivery.find((d) => d.area === 'Miami');
+const fll = delivery.find((d) => d.area === 'Fort Lauderdale');
+const downtown = downtownDeliveryEachWay;
+const tiers = sf90.discountTiers;
+const threeDays = tiers[0].days;
+const fiveDays = tiers[1].days;
+const sevenDays = tiers[2].days;
+
+const money = (n) => Math.round(Number(n) * 100) / 100;
+const usd = (n, digits) => {
+  const cents = Math.round(Number(n) * 100);
+  const hasCents = digits === 2 || cents % 100 !== 0;
+  return (cents / 100).toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+};
+const fullLabel = (c) => {
+  const shown = carLabel(c);
+  if (shown.startsWith(c.make) || shown.startsWith('Mercedes-')) return shown;
+  return `${c.make} ${shown}`;
+};
+const perDayRate = (car, days) =>
+  days >= car.discountTiers[0].days
+    ? rateForDays(car.price, days, car.discountTiers).perDay
+    : car.price;
+const quote = (car, days) => {
+  const rate = perDayRate(car, days);
+  const sub = money(rate * days);
+  return { days, rate, sub, withTax: money(sub * (1 + taxesAndFeesRate)) };
+};
+const toSixtyValue = (c) => parseFloat(c.zeroToSixty);
+const roof = (c) => (/spyder|cabriolet/i.test(`${c.name} ${c.slug}`) ? 'Convertible' : 'Fixed');
+
+const dayQuote = quote(sf90, 1);
+const twoQuote = quote(sf90, threeDays - 1);
+const threeQuote = quote(sf90, threeDays);
+const fiveQuote = quote(sf90, fiveDays);
+const sixQuote = quote(sf90, sevenDays - 1);
+const weekQuote = quote(sf90, sevenDays);
+const thirdMarginal = money(threeQuote.sub - twoQuote.sub);
+const seventhMarginal = money(weekQuote.sub - sixQuote.sub);
+const dayGap = money(sf90.price - thirdMarginal);
+const exampleOver = 60;
+const exampleMiles = perDay + exampleOver;
+const exampleCharge = exampleOver * mileage.overagePerMile;
+const openRateSame = spyder.price === porsche.price;
+
+const compare = [sf90, sto, evo, spyder, porsche];
+const onlyHybrid =
+  compare.filter((c) => /hybrid/i.test(c.drivetrain)).length === 1 && /hybrid/i.test(sf90.drivetrain);
+const mostExpensive =
+  cars.every((c) => c.price <= sf90.price) && cars.filter((c) => c.price === sf90.price).length === 1;
+const quickest = cars.every((c) => toSixtyValue(c) >= toSixtyValue(sf90));
+
+const bands = [
+  { label: `1–${threeDays - 1} days`, days: 1 },
+  { label: `${threeDays}+ days`, days: threeDays },
+  { label: `${fiveDays}+ days`, days: fiveDays },
+  { label: `${sevenDays}+ days`, days: sevenDays },
+];
+const totals = [dayQuote, twoQuote, threeQuote, fiveQuote, weekQuote];
+const compareHrefs = {
+  sf90: '/cars/sf90',
+  'huracan-sto': '/cars/huracan-sto',
+  'huracan-evo-spyder': '/cars/huracan-evo-spyder',
+};
+
+const deliveryLine = `Delivery is ${miami.display} each way in Miami, including Miami International, Brickell and South Beach. Downtown Miami and Edgewater are ${downtown.display} each way. Fort Lauderdale is ${fll.display} each way.`;
+const ferrariHref = 'https://www.ferrari.com/en-US/auto/sf90-stradale';
+const wikiHref = 'https://en.wikipedia.org/wiki/Ferrari_SF90_Stradale';
+
+const SITE = 'https://www.lussarocollection.com';
+const SLUG = 'how-much-to-rent-a-ferrari-miami';
+const PATH = `/blog/${SLUG}`;
+const PAGE_URL = `${SITE}${PATH}`;
+
+const HERO_KEY = '/cars/ferrari-sf90-rental-miami-front-angle.jpg';
+const heroSrc = `/blog/${SLUG}-hero-760.webp`;
+const heroSrcSet = [560, 760, 800, 1120, 1200, 1560]
+  .map((w) => `/blog/${SLUG}-hero-${w}.webp ${w}w`)
+  .join(', ');
+const heroAlt = altFor(HERO_KEY);
+
+const fig = (name, key, height) => ({
+  src: `/blog/${SLUG}-${name}-1000.webp`,
+  srcSet: `/blog/${SLUG}-${name}-700.webp 700w, /blog/${SLUG}-${name}-1000.webp 1000w`,
+  width: 1000,
+  height,
+  alt: altFor(key),
+});
+const sidePhoto = fig('side', '/cars/ferrari-sf90-rental-miami-side-profile.jpg', 666);
+const interiorPhoto = fig('interior', '/cars/ferrari-sf90-rental-miami-red-interior.jpg', 666);
+const cockpitPhoto = fig('cockpit', '/cars/ferrari-sf90-rental-miami-dashboard.jpg', 666);
+const rearPhoto = fig('rear', '/cars/ferrari-sf90-rental-miami-rear-quarter.jpg', 666);
+const spyderPhoto = fig('spyder', '/cars/lamborghini-huracan-evo-spyder-rental-miami-roof-down.jpg', 667);
+
+const OG_IMAGE = `${SITE}/og/${SLUG}.jpg`;
+
+const PUBLISHED_ISO = '2026-12-16';
+const UPDATED_ISO = '2026-12-16';
+const published = 'December 16, 2026';
+const updated = 'December 16, 2026';
+const readingMinutes = 6;
+
+const TITLE = 'How Much to Rent a Ferrari in Miami (SF90) | Lussaro';
+const H1 = 'How Much to Rent a Ferrari in Miami: SF90 Prices and Real Totals';
+const DESCRIPTION = `Renting our ${fullLabel(sf90)} in Miami costs ${usd(sf90.price)} a day, ${usd(threeQuote.rate)} from ${threeDays} days and ${usd(weekQuote.rate)} from ${sevenDays}. Worked totals with tax, the deposit, delivery and mileage.`;
+const waMessage = 'Hi, I read your Ferrari cost guide and want the Ferrari SF90.';
+const wa = whatsappWith(waMessage, { car: sf90.name, page: PATH });
+
+const testimonial = reviews[2];
+
+const toc = [
+  { id: 'rates', label: 'The rate card' },
+  { id: 'totals', label: 'What you actually pay' },
+  { id: 'extras', label: 'The costs on top of the rate' },
+  { id: 'compare', label: 'SF90 against our other two-seaters' },
+  { id: 'worth-it', label: 'When the SF90 is worth it' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const faqs = [
+  {
+    q: 'How much does it cost to rent a Ferrari for a day in Miami?',
+    a: `Our ${fullLabel(sf90)} is ${usd(sf90.price)} for one day with ${perDay} miles included. With ${taxPct}% taxes and fees, that is ${usd(dayQuote.withTax)} before delivery. The ${deposit.display} refundable deposit is held separately.`,
+  },
+  {
+    q: 'Is it cheaper per day to rent the Ferrari for longer?',
+    a: `Yes. The rate is ${usd(threeQuote.rate)} a day from ${threeDays} days, ${usd(fiveQuote.rate)} from ${fiveDays} and ${usd(weekQuote.rate)} from ${sevenDays}. A ${threeDays}-day rental costs ${usd(thirdMarginal)} more than a ${threeDays - 1}-day one, and adds another ${perDay} miles.`,
+  },
+  {
+    q: 'Do I need to charge the Ferrari SF90?',
+    a: `No. It is a plug-in hybrid, but the V8 recharges the battery as you drive, so charging is optional. eDrive gives roughly 16 miles of silent electric driving.`,
+  },
+  {
+    q: 'Can you deliver the Ferrari to my hotel?',
+    a: `Yes. ${deliveryLine} ${collection.summary}`,
+  },
+  {
+    q: 'Is the Ferrari SF90 a convertible?',
+    a: openRateSame
+      ? `No, it is a fixed-roof coupe. For an open car, the ${fullLabel(spyder)} and the ${fullLabel(porsche)} are both ${usd(spyder.price)} a day.`
+      : `No, it is a fixed-roof coupe. For an open car, the ${fullLabel(spyder)} is ${usd(spyder.price)} a day and the ${fullLabel(porsche)} is ${usd(porsche.price)} a day.`,
+  },
+];
+
+const authorSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE}/about#robert`,
+  name: 'Robert Comella',
+  jobTitle: 'Founder',
+  url: `${SITE}/about`,
+  worksFor: { '@type': 'Organization', name: business.brandName, url: `${SITE}/` },
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: H1,
+  description: DESCRIPTION,
+  image: OG_IMAGE,
+  datePublished: PUBLISHED_ISO,
+  dateModified: UPDATED_ISO,
+  author: { '@id': `${SITE}/about#robert` },
+  publisher: {
+    '@type': 'Organization',
+    name: business.brandName,
+    logo: { '@type': 'ImageObject', url: `${SITE}/favicon.png` },
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLine)}`;
+const linkClass = 'text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]';
+---
+<Layout
+  title={TITLE}
+  description={DESCRIPTION}
+  image={OG_IMAGE}
+  type="article"
+  breadcrumbName="How much to rent a Ferrari"
+  schema={[articleSchema, authorSchema, faqSchema]}
+>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-white focus:text-black focus:px-5 focus:py-3 focus:rounded-full focus:font-semibold focus:ring-2 focus:ring-[#ff1516]"
+  >
+    Skip to content
+  </a>
+
+  <Nav />
+
+  <main id="main" tabindex="-1">
+    <header class="bg-[#0a0a0a] pt-28 md:pt-32 pb-12 md:pb-16">
+      <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+        <nav aria-label="Breadcrumb" class="mb-7">
+          <ol class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs text-white/50">
+            <li><a href="/" class="hover:text-white transition">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/blog" class="hover:text-white transition">Rental Guides</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-white/70">How much to rent a Ferrari</li>
+          </ol>
+        </nav>
+
+        <div class="lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-12 xl:gap-16">
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-1">
+            <p class="text-[#ff1516] tracking-[0.3em] uppercase text-xs mb-4">Guide</p>
+            <h1 class="font-display text-3xl md:text-[2.75rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
+              {H1}
+            </h1>
+            <p class="text-white/65 text-base md:text-lg leading-relaxed mt-5">
+              The {fullLabel(sf90)} daily rate, the longer-stay ladder, and the total once tax is on the bill.
+            </p>
+          </div>
+
+          <figure class="mt-8 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+            <img
+              src={heroSrc}
+              srcset={heroSrcSet}
+              sizes="(min-width: 1024px) 520px, 100vw"
+              width="760"
+              height="507"
+              alt={heroAlt}
+              fetchpriority="high"
+              decoding="async"
+              class="w-full h-auto rounded-2xl"
+            />
+            <figcaption class="text-white/50 text-xs mt-3 text-center lg:text-left">
+              {fullLabel(sf90)}. The form below opens on this car, from {usd(sf90.price)} a day.
+            </figcaption>
+          </figure>
+
+          <div class="text-center lg:text-left lg:col-start-1 lg:row-start-2 lg:self-end">
+            <div class="mt-8 lg:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-white/60">
+              <span>By <a href="/about" class="text-white underline decoration-white/30 hover:decoration-white">Robert Comella</a>, founder</span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span><time datetime={PUBLISHED_ISO}>{published}</time> <span aria-hidden="true">·</span> Updated <time datetime={UPDATED_ISO}>{updated}</time></span>
+              <span aria-hidden="true" class="text-white/25">|</span>
+              <span>{readingMinutes} min read</span>
+            </div>
+
+            <div id="booking">
+              <BlogBookingCta car={sf90.name} source={PAGE_URL} whatsappHref={wa} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <article>
+      <div class="bg-white text-[#0a0a0a] py-12 md:py-16">
+        <div class="max-w-[1140px] mx-auto px-5 md:px-8">
+          <div class="not-prose mb-10 md:mb-14 rounded-2xl border border-[#e00e10]/20 bg-[#fff7f7] p-6 md:p-8 max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.2em] text-[#e00e10] font-semibold mb-3">Short answer</p>
+            <p class="text-lg leading-relaxed mb-4">
+              In Miami, a supercar price is often quoted like a nightclub cover: one number at the door, and a second one once you are inside.
+            </p>
+            <p class="text-lg md:text-xl leading-relaxed">
+              <strong>
+                Renting our {fullLabel(sf90)} in Miami costs {usd(sf90.price)} a day for one or two days, {usd(threeQuote.rate)} a day from {threeDays} days and {usd(weekQuote.rate)} a day from {sevenDays}, with {perDay} miles a day included and a {deposit.display} refundable deposit. Taxes and fees of {taxPct}% are added, so one day comes to {usd(dayQuote.withTax)} before delivery.
+              </strong>
+            </p>
+          </div>
+
+          <div class="lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            <aside class="mb-10 lg:mb-0">
+              <nav aria-label="Table of contents" class="not-prose lg:sticky lg:top-28 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+                <h2 class="font-display text-base font-bold mb-3">On this page</h2>
+                <ol class="grid sm:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-2.5 text-sm">
+                  {toc.map((t, i) => (
+                    <li>
+                      <a href={`#${t.id}`} class="text-[#e00e10] hover:underline">
+                        <span class="text-black/60 tabular-nums mr-1">{i + 1}.</span>{t.label}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
+
+            <div class="prose prose-neutral max-w-none prose-headings:font-display prose-headings:scroll-mt-28 prose-a:text-[#e00e10] prose-a:underline prose-a:decoration-[#e00e10]/40 prose-a:underline-offset-2 hover:prose-a:decoration-[#e00e10] prose-table:text-sm prose-h2:mt-12 prose-h2:pt-8 prose-h2:border-t prose-h2:border-black/10 first:prose-h2:mt-0 first:prose-h2:pt-0 first:prose-h2:border-0">
+
+        <h2 id="rates">The rate card</h2>
+
+        <p>
+          This guide prices the <a href="/cars/sf90">{fullLabel(sf90)}</a> in full, rather than averaging a list of models we do not have. The rate drops in steps as the rental gets longer:
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Rental length</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Daily rate</th>
+                <th scope="col" class="py-2 font-semibold">Miles included</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bands.map((band) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">{band.label}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(perDayRate(sf90, band.days))}</td>
+                  <td class="py-2">{perDay} per day</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Every rate is in US dollars, before delivery, and excludes fuel, tolls and fines. The full ladder for the whole fleet sits on our <a href="/pricing">pricing page</a>.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={sidePhoto.src} srcset={sidePhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={sidePhoto.width} height={sidePhoto.height} alt={sidePhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The {fullLabel(sf90)} at {usd(sf90.price)} a day.</figcaption>
+        </figure>
+
+        <h2 id="totals">What you actually pay: worked totals</h2>
+
+        <p>
+          The daily rate is the headline. The number on the invoice adds {taxPct}% in taxes and fees. Here is the rental plus that {taxPct}%, before delivery and with the deposit held separately:
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Rental</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Rental cost</th>
+                <th scope="col" class="py-2 font-semibold">With {taxPct}% taxes and fees</th>
+              </tr>
+            </thead>
+            <tbody>
+              {totals.map((row) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">{row.days} {row.days === 1 ? 'day' : 'days'}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(row.sub)}</td>
+                  <td class="py-2 whitespace-nowrap">{usd(row.withTax, 2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          {threeDays - 1} days cost {usd(twoQuote.sub)}. {threeDays} days cost {usd(threeQuote.sub)}. The third day adds {usd(thirdMarginal)}, which is under the single-day rate, and it brings another {perDay} miles with it.
+        </p>
+        <p>
+          Our view: if you are booking the {sf90.name} for {threeDays - 1} days, price {threeDays} before you decide. The extra day costs {usd(dayGap)} less than a one-day rental, and it turns a rushed weekend into one with a spare evening.
+        </p>
+        <p>
+          {sevenDays - 1} days at the {fiveDays}+ rate is {usd(sixQuote.sub)}, so the seventh day adds {usd(seventhMarginal)}.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={interiorPhoto.src} srcset={interiorPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={interiorPhoto.width} height={interiorPhoto.height} alt={interiorPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">Red leather, and the cabin the daily rate is renting.</figcaption>
+        </figure>
+
+        <h2 id="extras">The costs on top of the rate</h2>
+
+        <h3>Security deposit</h3>
+
+        <p>
+          The {sf90.name} carries a {deposit.display} refundable deposit. It is taken when the booking is confirmed and held for the rental. {deposit.note}
+        </p>
+
+        <h3>Mileage</h3>
+
+        <p>
+          Every rental includes {perDay} miles a day, pooled across the booking rather than capped daily. A {threeDays}-day rental gives you {perDay * threeDays} miles to spend however suits you, and only the total at return counts.
+        </p>
+        <p>
+          Past the allowance, extra miles are {usd(mileage.overagePerMile)} each. Take the car for one day and return it with {exampleMiles} miles on the trip, and you are {exampleOver} miles over: {exampleOver} × {usd(mileage.overagePerMile)} = {usd(exampleCharge)}, which can come out of the deposit. If you are planning a longer drive, book enough days to cover it, since each added day brings {perDay} more miles.
+        </p>
+
+        <h3>Delivery and return</h3>
+
+        <p>
+          We deliver to hotels, residences and offices. {deliveryLine} {collection.summary} Staying north of the city? Our Fort Lauderdale exotic car rental page covers that side.
+        </p>
+
+        <h3>Fuel, tolls and charging</h3>
+
+        <p>
+          Fuel, tolls and fines are not in the rate. Many Florida tolls are collected electronically through programs such as SunPass, so expect them to appear after the rental rather than at a booth.
+        </p>
+        <p>
+          The {sf90.name} is a plug-in hybrid, but you do not need to charge it. The V8 recharges the battery as you drive, so plugging in is optional. eDrive is a silent electric-only mode good for around 16 miles, useful on a quiet street at 7 AM without announcing it.
+        </p>
+
+        <h3>Insurance</h3>
+
+        <p>
+          {insurance.summary} Our guide to <a href="/blog/no-insurance-rentals-miami">renting without your own policy</a> explains how that works.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={cockpitPhoto.src} srcset={cockpitPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={cockpitPhoto.width} height={cockpitPhoto.height} alt={cockpitPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">The cockpit. Charging is optional.</figcaption>
+        </figure>
+
+        <h2 id="compare">SF90 against our other two-seaters</h2>
+
+        <p>
+          {mostExpensive ? `The ${fullLabel(sf90)} is the most expensive car we rent, so the fair question is what the extra money buys.` : `The fair question is what the ${fullLabel(sf90)} rate buys next to the other two-door cars.`} Here it is against the other two-door cars in the fleet, using the live rates:
+        </p>
+
+        <div class="not-prose overflow-x-auto my-8">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-black/10">
+                <th scope="col" class="py-2 pr-3 font-semibold">Car</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">1–{threeDays - 1} days</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">{threeDays}+ days</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">{sevenDays}+ days</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Deposit</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">Power</th>
+                <th scope="col" class="py-2 pr-3 font-semibold">0–60 mph</th>
+                <th scope="col" class="py-2 font-semibold">Roof</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compare.map((car) => (
+                <tr class="border-b border-black/10">
+                  <td class="py-2 pr-3">
+                    {compareHrefs[car.slug]
+                      ? <a href={compareHrefs[car.slug]} class={linkClass}>{fullLabel(car)}</a>
+                      : fullLabel(car)}
+                  </td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(car.price)}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(perDayRate(car, threeDays))}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{usd(perDayRate(car, sevenDays))}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{car.deposit.display}</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{car.power} hp</td>
+                  <td class="py-2 pr-3 whitespace-nowrap">{car.zeroToSixty}</td>
+                  <td class="py-2">{roof(car)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          {quickest ? `The ${sf90.name} is the quickest car we run to 60` : `The ${sf90.name} is ${sf90.zeroToSixty} to 60`}{onlyHybrid ? ' and the only hybrid among them' : ''}. The {fullLabel(sto)} is the track-bred, street-only Lamborghini for anyone who wants a car that feels mechanical in every input. The {fullLabel(porsche)} is the one with two small rear seats and a roof that folds.
+        </p>
+
+        <figure class="not-prose my-10">
+          <img src={rearPhoto.src} srcset={rearPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={rearPhoto.width} height={rearPhoto.height} alt={rearPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">{fullLabel(sf90)}, {sf90.zeroToSixty} to 60.</figcaption>
+        </figure>
+
+        <h2 id="worth-it">When the SF90 is worth it, and when it isn't</h2>
+
+        <h3>Book the SF90 when the car is the occasion</h3>
+
+        <p>
+          An anniversary dinner on Brickell, a photo shoot, or an arrival that deserves one. {sf90.power} hybrid horsepower and a silent electric exit are what the rate pays for.
+        </p>
+
+        <h3>Pick something cheaper when the trip needs space or sky</h3>
+
+        <p>
+          For some trips the {sf90.name} is the wrong car, and the cheaper one is the better call.
+        </p>
+        <ul>
+          <li><strong>You want the roof down.</strong> The {sf90.name} is a fixed-roof coupe. The {fullLabel(spyder)} or the {fullLabel(porsche)} {openRateSame ? `costs ${usd(spyder.price)} a day` : `cost ${usd(spyder.price)} and ${usd(porsche.price)} a day`} and gives you Ocean Drive with the sky open.</li>
+          <li><strong>You have luggage.</strong> Storage is a front compartment of about 74 liters and nothing else. Soft bags only, and book a larger car for the airport run.</li>
+          <li><strong>You are bringing more than one passenger.</strong> It seats {sf90.seats}. The {porsche.name} adds two small rear seats.</li>
+          <li><strong>You want a supercar for a week on a tighter budget.</strong> {sevenDays} days in the {fullLabel(evo)} costs {usd(perDayRate(evo, sevenDays))} a day against {usd(weekQuote.rate)} for the {sf90.name}.</li>
+        </ul>
+
+        <figure class="not-prose my-10">
+          <img src={spyderPhoto.src} srcset={spyderPhoto.srcSet} sizes="(min-width: 1140px) 760px, 100vw" width={spyderPhoto.width} height={spyderPhoto.height} alt={spyderPhoto.alt} loading="lazy" decoding="async" class="w-full h-auto rounded-2xl" />
+          <figcaption class="text-black/60 text-sm mt-3">{fullLabel(spyder)} with the roof down, at {usd(spyder.price)} a day.</figcaption>
+        </figure>
+
+        <h3>How to book it</h3>
+
+        <p>
+          Choose your dates in the form at the top of this page, which opens on the {sf90.name}, and we confirm availability and send the total before anything is charged. Hours are {hoursSummary}. {cancellation.summary} The full policy is on our pricing page. If you are weighing the Lamborghini side instead, our <a href="/blog/how-much-is-a-lamborghini-rental">Lamborghini rental cost guide</a> runs the same math.
+        </p>
+        <p>
+          For the car's own specifications, see <a href={ferrariHref} target="_blank" rel="noopener noreferrer">Ferrari's SF90 Stradale page</a>. The model is also summarized on <a href={wikiHref} target="_blank" rel="noopener noreferrer">Wikipedia</a>.
+        </p>
+
+        <figure class="not-prose my-10 rounded-2xl border border-black/10 bg-[#fafafa] p-6">
+          <blockquote class="text-[#0a0a0a]/80 leading-relaxed">
+            <p>“{testimonial.text}”</p>
+          </blockquote>
+          <figcaption class="mt-4 text-sm text-[#0a0a0a]/60">
+            <span class="font-semibold text-[#0a0a0a]">{testimonial.name}</span> — Google review
+          </figcaption>
+        </figure>
+
+        <h2 id="faq">FAQ</h2>
+
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+
+        {/* Continue reading is omitted. RelatedPosts would add another internal
+            link, and this article is capped at eight. */}
+
+        <aside class="not-prose mt-12 rounded-2xl border border-black/10 bg-[#fafafa] p-6 flex flex-col sm:flex-row gap-5">
+          <img src="/favicon-96.png" width="64" height="64" alt="" aria-hidden="true"
+               loading="lazy" decoding="async"
+               class="w-16 h-16 rounded-full shrink-0 object-cover ring-1 ring-black/10" />
+          <div>
+            <p class="font-display font-bold text-lg">Robert Comella</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-1">Founder, {business.brandName}</p>
+            <p class="text-sm text-[#0a0a0a]/70 mt-3 leading-relaxed">
+              Robert founded Lussaro Collection in Miami and hands over the keys himself. Every price quoted here is one he sets.
+            </p>
+          </div>
+        </aside>
+
+        <aside class="not-prose mt-8 rounded-2xl border border-black/10 p-6">
+          <h2 class="font-display text-lg font-bold">Lussaro Collection</h2>
+          <dl class="mt-4 grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt class="font-semibold">Address</dt>
+              <dd class="text-[#0a0a0a]/70">{addressLine}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Hours</dt>
+              <dd class="text-[#0a0a0a]/70">{hoursSummary}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Phone</dt>
+              <dd><a href={telHref} data-cta="blog_nap" class="text-[#e00e10] hover:underline">{business.phoneDisplay}</a></dd>
+            </div>
+            <div>
+              <dt class="font-semibold">Delivery area</dt>
+              <dd class="text-[#0a0a0a]/70">Miami, Downtown Miami, Edgewater and Fort Lauderdale.</dd>
+            </div>
+          </dl>
+          <p class="mt-5">
+            <a href={mapLink} target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 min-h-[48px] text-sm text-[#e00e10] underline decoration-[#e00e10]/40 underline-offset-2 hover:decoration-[#e00e10]">
+              Open {addressLine} in Google Maps
+            </a>
+          </p>
+        </aside>
+
+        <p class="not-prose mt-10 text-center">
+          <a href="#main" class="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm text-[#0a0a0a]/60 hover:text-[#e00e10] transition">
+            <span aria-hidden="true">↑</span> Back to top
+          </a>
+        </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <CtaBand
+    title={'The Ferrari SF90, with the total in writing. <span class="text-[#ff1516]">Send the dates</span>'}
+    subtitle={deliveryLine}
+    message={waMessage}
+    car={sf90.name}
+    quoteHref="#booking"
+    quoteLabel="Check dates"
+  />
+  <StickyMobileCta message={waMessage} car={sf90.name} />
+</Layout>
