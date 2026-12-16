@@ -12,6 +12,7 @@ This is what stops the site competing with itself — the failure mode where two
 
 | Primary keyword | Used on | Date | Cluster |
 |---|---|---|---|
+| urus vs huracan | [/blog/lamborghini-urus-vs-huracan-sto-miami](../luxe-drive-flow/src/pages/blog/lamborghini-urus-vs-huracan-sto-miami.astro) | 2026-12-09 | Comparison |
 | road trips from miami | [/blog/road-trips-from-miami](../luxe-drive-flow/src/pages/blog/road-trips-from-miami.astro) | 2026-12-02 | Road trips |
 | mercedes s class rental | [/blog/mercedes-s-class-rental-miami](../luxe-drive-flow/src/pages/blog/mercedes-s-class-rental-miami.astro) | 2026-12-01 | S-Class |
 | how much to rent a rolls royce | [/blog/how-much-to-rent-a-rolls-royce-miami](../luxe-drive-flow/src/pages/blog/how-much-to-rent-a-rolls-royce-miami.astro) | 2026-11-30 | Rolls-Royce |
@@ -33,6 +34,23 @@ This is what stops the site competing with itself — the failure mode where two
 ---
 
 ## Detail
+
+### urus vs huracan
+**Post:** `/blog/lamborghini-urus-vs-huracan-sto-miami`
+**Date:** December 9, 2026
+
+**Secondaries used:**
+- huracan vs urus *(10/mo, Keyword Planner, competition LOW, pulled 2026-12-09)*
+- lamborghini urus vs huracan *(10/mo, Keyword Planner, competition LOW, pulled 2026-12-09)*
+- urus or huracan *(10/mo, Keyword Planner, pulled 2026-12-09)*
+- huracan sto vs urus *(no Keyword Planner volume on file; this post is the STO-specific comparison)*
+- which lamborghini to rent in miami *(no Keyword Planner volume; the commercial term stays on /lamborghini-rental-miami)*
+
+**Why this primary:** informational comparison, 20/mo, Google Ads Keyword Planner (historical metrics, US, account 3703080042, pulled 2026-12-09), ads competition MEDIUM. Close variants (huracan vs urus, lamborghini urus vs huracan, urus or huracan) add about 50/mo combined. SE Ranking tools did not load, so there is no KD. No page targeted "urus vs huracan". `/cars/huracan-sto` keeps the STO rental term. `/lamborghini-urus-rental-miami` keeps the Urus rental term. `/lamborghini-rental-miami` keeps "lamborghini rental miami". `/blog/lamborghini-huracan-sto-vs-evo-rental-miami` keeps STO vs EVO. `/blog/rent-a-lamborghini-for-a-day-miami` keeps the one-day plan. This post links to all five and answers which of the two to book in Miami, with worked totals.
+
+**Do not reuse.** The close variants above stay with this post as secondaries. They are not a second primary.
+
+---
 
 ### road trips from miami
 **Post:** `/blog/road-trips-from-miami`

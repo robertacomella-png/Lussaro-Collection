@@ -16,6 +16,18 @@
 
 export const posts = [
   {
+    slug: 'lamborghini-urus-vs-huracan-sto-miami',
+    title: 'Urus vs Huracán STO: Which Lamborghini to Rent in Miami',
+    excerpt:
+      'Urus or Huracán STO in Miami: day rates, deposits and age rules side by side, with the 1-day, 3-day and 7-day totals after taxes.',
+    published: '2026-12-09',
+    updated: '2026-12-09',
+    hero: '/gallery/lamborghini-urus-rental-miami-brickell-cobblestones.jpg',
+    cluster: 'Comparison',
+    readingMinutes: 7,
+    relatedCars: ['huracan-sto', 'lamborghini-urus'],
+  },
+  {
     slug: 'road-trips-from-miami',
     title: 'Road Trips From Miami: Five Drives, Priced Out by the Mile',
     excerpt:
