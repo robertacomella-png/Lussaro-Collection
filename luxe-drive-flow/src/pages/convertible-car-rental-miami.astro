@@ -24,7 +24,7 @@ import {
 } from '@/lib/hub';
 
 const open = cars.filter(isOpenTop);
-const expected = ['huracan-evo-spyder', 'porsche-911-turbo-s'];
+const expected = ['huracan-evo-spyder', 'porsche-911-turbo-s', 'ferrari-488-spider'];
 const slugs = open.map((c) => c.slug).sort();
 if (slugs.join() !== [...expected].sort().join()) {
   throw new Error(
@@ -34,6 +34,7 @@ if (slugs.join() !== [...expected].sort().join()) {
 
 const spyder = open.find((c) => c.slug === 'huracan-evo-spyder');
 const porsche = open.find((c) => c.slug === 'porsche-911-turbo-s');
+const ferrari = open.find((c) => c.slug === 'ferrari-488-spider');
 const { mileage, deposit, minimumAge } = rentalTerms;
 
 const title = assertTitle('Convertible', 'Convertible Car Rental Miami | Lussaro Collection');
@@ -45,7 +46,7 @@ const description = assertMeta(
 const faqs = [
   {
     q: 'Which convertibles can I rent?',
-    a: `The Huracán EVO Spyder at ${usd(spyder.price)} a day, and the Porsche 911 Turbo S Cabriolet at ${usd(porsche.price)} a day. Those are the open cars in the fleet. The Ferrari SF90 we rent is a fixed-roof coupe, so it is not on this page.`,
+    a: `The Huracán EVO Spyder at ${usd(spyder.price)} a day, the Porsche 911 Turbo S Cabriolet at ${usd(porsche.price)} a day, and the Ferrari 488 Spider at ${usd(ferrari.price)} a day. Those are the open cars in the fleet. The Ferrari SF90 we rent is a fixed-roof coupe, so it is not on this page.`,
   },
   {
     q: 'How does the Huracán EVO Spyder roof work?',
@@ -61,7 +62,7 @@ const faqs = [
   },
   {
     q: 'What does delivery cost?',
-    a: `An open car is ${miamiDelivery.display} each way in Miami, and ${fllDelivery.display} each way in Fort Lauderdale, with the handover point agreed in your quote. ${mileage.includedPerDay} miles a day are included, the refundable deposit is ${deposit.display}, and drivers must be ${minimumAge} or over with a valid license. ${hoursSummary}.`,
+    a: `An open car is ${miamiDelivery.display} each way in Miami, and ${fllDelivery.display} each way in Fort Lauderdale, with the handover point agreed in your quote. ${mileage.includedPerDay} miles a day are included, the refundable deposit is ${deposit.display} (${ferrari.deposit.display} on the 488 Spider), and drivers must be ${minimumAge} or over with a valid license. ${hoursSummary}.`,
   },
 ];
 ---
@@ -69,7 +70,7 @@ const faqs = [
   title={title}
   description={description}
   h1="Convertible Car Rental Miami"
-  intro="The open cars are the Huracán EVO Spyder and the Porsche 911 Turbo S Cabriolet. The decision is the roof: a V10 Spyder for two, or an all-wheel-drive Cabriolet with room for bags. Coupes are a different page."
+  intro="The open cars are the Huracán EVO Spyder, the Porsche 911 Turbo S Cabriolet and the Ferrari 488 Spider. The decision is the roof: a V10 Spyder for two, an all-wheel-drive Cabriolet with room for bags, or a Ferrari with a folding hardtop. Coupes are a different page."
   only={expected}
   fleetHeading="Convertibles in the fleet"
   fullFleetLink
@@ -81,7 +82,7 @@ const faqs = [
   ctaSubtitle={hubCtaSubtitle}
   schema={[itemListFor(open), faqPage(faqs)]}
 >
-  <p>The Ferrari SF90 in the fleet is a fixed-roof coupe. It is not listed here. The Huracán STO and the Huracán EVO are coupes as well. Those three, plus these two open cars, are compared as sports cars on the <a href="/sports-car-rental-miami">sports car rental</a> page. This page stays with the roofs.</p>
+  <p>The Ferrari SF90 in the fleet is a fixed-roof coupe. It is not listed here. The Huracán STO and the Huracán EVO are coupes as well. Those three, plus the Spyder and the Cabriolet, are compared as sports cars on the <a href="/sports-car-rental-miami">sports car rental</a> page. This page stays with the roofs.</p>
 
   <h2>Daily rates</h2>
   <p>Both published day rates are below, then the per-day rate once the rental gets longer. Nothing on this table is a coupe.</p>
@@ -98,8 +99,11 @@ const faqs = [
   <h2>The 911 Turbo S Cabriolet roof</h2>
   <p>An electric soft top opens or closes in seconds, including at low speed while the car is moving. A short shower does not end the drive. {porsche.power} hp, all-wheel drive, {porsche.zeroToSixty} to 60, {usd(porsche.price)} a day. It is a 2+2, so the two small rear seats take bags that the Spyder has nowhere to put. The page that answers the Porsche question on its own is <a href="/porsche-911-turbo-s-rental-miami">Porsche rental Miami</a>, and the photos are on the <a href="/cars/porsche-911-turbo-s">911 Turbo S car page</a>.</p>
 
+  <h2>The Ferrari 488 Spider roof</h2>
+  <p>The 488 Spider has a folding hardtop, not fabric. It opens or closes in 14 seconds, and with it up the cabin is as closed as a coupe's. {ferrari.power} hp from a twin-turbo V8, rear-wheel drive, {ferrari.zeroToSixty} to 60, {usd(ferrari.price)} a day. Two seats, and luggage goes in a 230-liter front trunk: soft bags, not a large hard case. The deposit on this car is {ferrari.deposit.display}. Photos and the booking form are on the <a href="/cars/ferrari-488-spider">488 Spider car page</a>.</p>
+
   <h2>Which roof</h2>
-  <p>Book the Spyder when the sound and the two-seat cabin are the point. Book the Cabriolet when you want the roof down and still have somewhere for a weekend's bags, plus all-wheel drive if the afternoon rain arrives. Neither car is a track car. The Huracán STO, which is track-bred and street-only, is a coupe and lives on the sports car page.</p>
+  <p>Book the Spyder when the sound and the two-seat cabin are the point. Book the Cabriolet when you want the roof down and still have somewhere for a weekend's bags, plus all-wheel drive if the afternoon rain arrives. Book the 488 Spider for a Ferrari V8 and a hardtop that closes out a shower completely. None of the three is a track car. The Huracán STO, which is track-bred and street-only, is a coupe and lives on the sports car page.</p>
 
   <h2>Delivery and hours</h2>
   <p>Roof-down delivery in Miami is {miamiDelivery.display} each way, and Fort Lauderdale is {fllDelivery.display} each way, with the handover point agreed in your quote. {hoursSummary}. Miles, deposit and insurance are on the <a href="/terms">terms page</a>.</p>

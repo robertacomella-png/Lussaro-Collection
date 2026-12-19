@@ -71,36 +71,38 @@ export const fleet = [
     ],
   },
   {
-    id: 8,
-    name: "S580",
+    id: 12,
+    name: "488 Spider",
     dashboardId: "",
-    make: "Mercedes-Benz",
-    year: 2023,
-    price: 445,
-    power: 496,
+    make: "Ferrari",
+    year: 2019,
+    // Owner's rate and terms, 18 Dec 2026: $1,395 a day ($1,195 a day on 3+
+    // days, in three-day-deals.json) and a $2,000 deposit against the fleet's
+    // $1,000. No wasPrice, so no strike-through. Fleet-standard minimum age.
+    price: 1395,
+    deposit: 2000,
+    // Ferrari's published figures: 670 CV (661 hp), 0-62 mph in 3.0s.
+    power: 661,
     miles: 100,
-    seats: 5,
-    seatsNote: '4+1',
-    doors: 4,
-    drivetrain: 'All-wheel drive · 4.0L twin-turbo V8 with 48-volt mild-hybrid assist',
-    zeroToSixty: "4.4s",
+    seats: 2,
+    doors: 2,
+    drivetrain: 'Rear-wheel drive · 3.9L twin-turbo V8',
+    zeroToSixty: "3.0s",
+    // Black over tan leather with the carbon package, per the owner and the
+    // photos; the exhaust is an owner-stated upgrade, brand not given.
     description:
-      "The Mercedes-Benz S580 is Miami sophistication at its peak—smooth, commanding, and first-class in every detail. With its whisper-quiet V8 and a cabin built like a five-star suite, every drive feels like arriving somewhere important. From Brickell business to South Beach nights, this is how you show up polished.",
+      "The Ferrari 488 Spider is a twin-turbo V8 with the roof down—661 hp, rear-wheel drive and 3.0 seconds to 60, with a hardtop that folds away in 14 seconds. Ours is black over tan leather, loaded with carbon fiber and running an upgraded exhaust, so you hear every downshift along Ocean Drive and across the causeway to Brickell.",
 
+    // Owner's photos, 18 Dec 2026, in the owner's order. After adding or
+    // replacing any, run `npm run optimize:images`.
     images: [
-      "/cars/mercedes-s580-rental-miami-front-quarter.jpg",
-      "/cars/mercedes-s580-rental-miami-side-profile.jpg",
-      "/cars/mercedes-s580-rental-miami-front.jpg",
-      "/cars/mercedes-s580-rental-miami-side-palms.jpg",
-      "/cars/mercedes-s580-rental-miami-rear.jpg",
-      "/cars/mercedes-s580-rental-miami-interior.jpg",
-      "/cars/mercedes-s580-rental-miami-dashboard.jpg",
-      "/cars/mercedes-s580-rental-miami-front-seats.jpg",
-      "/cars/mercedes-s580-rental-miami-door-panel.jpg",
-      "/cars/mercedes-s580-rental-miami-rear-seats.jpg",
-      "/cars/mercedes-s580-rental-miami-rear-cabin.jpg",
-      "/cars/mercedes-s580-rental-miami-drivers-seat.jpg",
-      "/cars/mercedes-s580-rental-miami-wheel.jpg",
+      "/cars/ferrari-488-spider-rental-miami-front-quarter.jpg",
+      "/cars/ferrari-488-spider-rental-miami-front.jpg",
+      "/cars/ferrari-488-spider-rental-miami-side-profile.jpg",
+      "/cars/ferrari-488-spider-rental-miami-rear.jpg",
+      "/cars/ferrari-488-spider-rental-miami-tan-interior.jpg",
+      "/cars/ferrari-488-spider-rental-miami-carbon-steering-wheel.jpg",
+      "/cars/ferrari-488-spider-rental-miami-roof-up.jpg",
     ],
   },
   {
@@ -140,6 +142,39 @@ export const fleet = [
       "/cars/lamborghini-huracan-sto-rental-miami-rear.jpg",
       "/cars/lamborghini-huracan-sto-rental-miami-steering-wheel.jpg",
       "/cars/lamborghini-huracan-sto-rental-miami-instrument-cluster.jpg",
+    ],
+  },
+  {
+    id: 8,
+    name: "S580",
+    dashboardId: "",
+    make: "Mercedes-Benz",
+    year: 2023,
+    price: 445,
+    power: 496,
+    miles: 100,
+    seats: 5,
+    seatsNote: '4+1',
+    doors: 4,
+    drivetrain: 'All-wheel drive · 4.0L twin-turbo V8 with 48-volt mild-hybrid assist',
+    zeroToSixty: "4.4s",
+    description:
+      "The Mercedes-Benz S580 is Miami sophistication at its peak—smooth, commanding, and first-class in every detail. With its whisper-quiet V8 and a cabin built like a five-star suite, every drive feels like arriving somewhere important. From Brickell business to South Beach nights, this is how you show up polished.",
+
+    images: [
+      "/cars/mercedes-s580-rental-miami-front-quarter.jpg",
+      "/cars/mercedes-s580-rental-miami-side-profile.jpg",
+      "/cars/mercedes-s580-rental-miami-front.jpg",
+      "/cars/mercedes-s580-rental-miami-side-palms.jpg",
+      "/cars/mercedes-s580-rental-miami-rear.jpg",
+      "/cars/mercedes-s580-rental-miami-interior.jpg",
+      "/cars/mercedes-s580-rental-miami-dashboard.jpg",
+      "/cars/mercedes-s580-rental-miami-front-seats.jpg",
+      "/cars/mercedes-s580-rental-miami-door-panel.jpg",
+      "/cars/mercedes-s580-rental-miami-rear-seats.jpg",
+      "/cars/mercedes-s580-rental-miami-rear-cabin.jpg",
+      "/cars/mercedes-s580-rental-miami-drivers-seat.jpg",
+      "/cars/mercedes-s580-rental-miami-wheel.jpg",
     ],
   },
   {
@@ -366,7 +401,7 @@ export const fleet = [
       "/cars/porsche-911-turbo-s-cabriolet-rental-miami-cockpit.jpg",
       "/cars/porsche-911-turbo-s-cabriolet-rental-miami-interior-overhead.jpg",
     ],
-  },
+  }
 ];
 
 // Public name. `name` stays the lead-form option value the CRM already stores.

@@ -1,6 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Expand } from "lucide-react";
 import { track } from "@/lib/track";
 import { getImageKitSrc, getImageKitSrcSet } from "@/lib/imageKit";
+
+// Full-screen viewer with a download button. Fetched only when a photo is
+// tapped, so the carousel itself stays as light as it was.
+const PhotoLightbox = lazy(() => import("./PhotoLightbox.jsx"));
 
 // Swipeable photo carousel for a car's images (dots, snap, morph target on first image).
 // `alts` is optional, one string per image in the same order. Car pages pass
@@ -9,6 +14,18 @@ import { getImageKitSrc, getImageKitSrcSet } from "@/lib/imageKit";
 export default function CarGallery({ images = [], name = "", slug = "", alts = [] }) {
   const trackRef = useRef(null);
   const [active, setActive] = useState(0);
+  // Index of the photo open full screen, or null.
+  const [openAt, setOpenAt] = useState(null);
+  const openerRef = useRef(null);
+  const open = (i) => {
+    openerRef.current = document.activeElement;
+    setOpenAt(i);
+    track("car_photos_expanded", { car: slug });
+  };
+  const close = () => {
+    setOpenAt(null);
+    openerRef.current?.focus?.();
+  };
   const imgs = images.length ? images : [];
   // car_photos_browsed: the first swipe past the first photo, once per page.
   const browsedRef = useRef(false);
@@ -51,10 +68,29 @@ export default function CarGallery({ images = [], name = "", slug = "", alts = [
             decoding={i === 0 ? "sync" : "async"}
             width="1200"
             height="825"
-            className="shrink-0 w-full aspect-[16/11] object-cover snap-center"
+            onClick={() => open(i)}
+            className="shrink-0 w-full aspect-[16/11] object-cover snap-center cursor-zoom-in"
           />
         ))}
       </div>
+
+      {imgs.length > 0 && (
+        <button
+          type="button"
+          onClick={() => open(active)}
+          aria-label={`View ${name} photos full screen`}
+          title="View full screen"
+          className="absolute top-3 left-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/50 backdrop-blur text-white/90 hover:bg-black/70 transition"
+        >
+          <Expand className="w-4 h-4" aria-hidden="true" />
+        </button>
+      )}
+
+      {openAt !== null && (
+        <Suspense fallback={null}>
+          <PhotoLightbox images={imgs} alts={alts} name={name} start={openAt} car={slug} onClose={close} />
+        </Suspense>
+      )}
 
       {imgs.length > 1 && (
         <>
