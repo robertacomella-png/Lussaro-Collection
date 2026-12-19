@@ -31,6 +31,7 @@ const SLUGS = {
   "S580": "mercedes-s580",
   "S580 Maybach": "mercedes-maybach-s580",
   "911 Turbo S Cabriolet": "porsche-911-turbo-s",
+  "488 Spider": "ferrari-488-spider",
 };
 
 // 3D showpieces (by slug): GLB for the web viewer, USDZ for iOS AR, and a poster

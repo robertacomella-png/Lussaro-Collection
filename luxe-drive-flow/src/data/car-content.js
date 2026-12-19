@@ -271,6 +271,31 @@ export const carContent = {
     operatorNotes: '',
     deliveryNotes: '',
   },
+  // Added 18 Dec 2026. Roof timing and the 230-liter front trunk checked
+  // against published specs. The speed limit for working the roof on the move
+  // is quoted inconsistently (30 mph vs 40 km/h), so it is not stated.
+  'ferrari-488-spider': {
+    useCases: `The 488 Spider is the Ferrari you drive with the roof down. A twin-turbo V8, two seats and a folding hardtop make it the open car for an evening on Ocean Drive, a sunset run over the causeway, or a shoot where the car and the skyline share the frame. Ours is black over tan leather with carbon fiber trim and an upgraded exhaust, so it sounds the part with the top down. It is not a luggage car. For bags or a third person, book the Urus and keep the Spider for the evening.`,
+    goodToKnow: [
+      'The roof is a folding hardtop, not fabric. It opens or closes in 14 seconds.',
+      'Strictly two seats. Driver plus one passenger is the maximum, with no rear bench.',
+      'Luggage goes in a 230-liter front trunk and nowhere else. Soft bags fit; a large hard suitcase will not.',
+      'Low at the front. Take steep driveways, ramps and speed bumps slowly and at an angle.',
+      'Rear-wheel drive with 661 hp, so wet roads call for a lighter right foot.',
+    ],
+    faqQuestion: 'Is the Ferrari 488 Spider a soft top?',
+    faqAnswer:
+      'No. It has a folding hardtop that opens or closes in 14 seconds. With the roof up it is as quiet and weatherproof as a coupe, which matters when a Miami shower arrives without warning.',
+    siblings: ['sf90', 'huracan-evo-spyder'],
+    category: { href: '/exotic-car-rental-miami', label: 'Exotic car rental in Miami' },
+    hubs: [
+      { href: '/sports-car-rental-miami', label: 'Sports car rental Miami' },
+      { href: '/convertible-car-rental-miami', label: 'Convertible car rental Miami' },
+    ],
+    realMoment: '',
+    operatorNotes: '',
+    deliveryNotes: '',
+  },
   'mercedes-amg-g63': {
     useCases: `The G63 is the one to take when you want to be seen arriving. The shape is the point — nothing else on the road reads as instantly, and it photographs from every angle. Underneath the presence it is a genuinely practical thing to run for a week: five seats, a tall square boot, and enough ride height that hotel ramps, kerbs and the speed bumps around South Beach are simply not a consideration. It is the SUV brief and the statement brief answered by the same car, which is why it suits a trip where you are moving people around by day and want the car to do some talking at night.`,
     goodToKnow: [

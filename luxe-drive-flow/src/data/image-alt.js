@@ -241,6 +241,24 @@ const ALT = {
 
   '/cars/mercedes-maybach-s580-rental-miami-executive-rear-seats.jpg':
     'Rear cabin of the Mercedes-Maybach S580 rental with the right-hand seat reclined and its calf rest raised, white diamond-quilted leather, loose pillows and a screen on the seatback',
+  // --- Ferrari 488 Spider, owner's photos 18 Dec 2026 (viewed before writing) --
+  // Shot on a paver lot on the bay; no Miami landmark is identifiable, so
+  // the alts do not claim one.
+  '/cars/ferrari-488-spider-rental-miami-front-quarter.jpg':
+    'Black Ferrari 488 Spider rental with the roof down, tan leather interior and yellow brake calipers, parked between palm trees on the water',
+  '/cars/ferrari-488-spider-rental-miami-front.jpg':
+    'Head-on view of the black Ferrari 488 Spider rental, roof open, with the bay and two palm trees behind',
+  '/cars/ferrari-488-spider-rental-miami-side-profile.jpg':
+    'Side profile of the black Ferrari 488 Spider rental with the hardtop folded, yellow calipers and five-spoke wheels, beside the water',
+  '/cars/ferrari-488-spider-rental-miami-rear.jpg':
+    'Rear view of the black Ferrari 488 Spider rental showing its round tail lights and twin exhaust tips, facing the bay',
+  '/cars/ferrari-488-spider-rental-miami-tan-interior.jpg':
+    'Tan and black leather seats and carbon fiber trim in the Ferrari 488 Spider rental, seen from above with the roof open',
+  '/cars/ferrari-488-spider-rental-miami-carbon-steering-wheel.jpg':
+    'Carbon fiber and tan leather steering wheel of the Ferrari 488 Spider rental, with the red engine start button and yellow tachometer',
+  '/cars/ferrari-488-spider-rental-miami-roof-up.jpg':
+    'Black Ferrari 488 Spider rental with its hardtop closed, parked on pavers between palm trees by the water',
+
 };
 
 // Strip ImageKit transforms / cache-busting params so callers may pass either
