@@ -138,46 +138,69 @@
   scrollbar-width: none;
 }
 
-/* Pulsing red halo shared by the sticky "Call" buttons (desktop pill + mobile
-   bar) so they pop and pull the eye. Disabled under reduced-motion. */
-@keyframes callPop {
-  0%   { box-shadow: 0 10px 30px rgba(255, 21, 22, 0.42), 0 0 0 0 rgba(255, 21, 22, 0.5); }
-  70%  { box-shadow: 0 10px 30px rgba(255, 21, 22, 0.42), 0 0 0 18px rgba(255, 21, 22, 0); }
-  100% { box-shadow: 0 10px 30px rgba(255, 21, 22, 0.42), 0 0 0 0 rgba(255, 21, 22, 0); }
-}
-.call-pop {
-  animation: callPop 1.8s ease-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .call-pop {
-    animation: none;
-  }
-}
+/* Pulsing halos on the Call (.call-pop) and WhatsApp (.wa-pop) buttons: the
+   sticky desktop pills, the mobile bar, and the inline pairs on /fleet and the
+   car pages. They pop and pull the eye. Disabled under reduced-motion.
 
-/* The WhatsApp twin of callPop, on the same 1.8s beat and unoffset, so the two
-   hero pills breathe together as one pair rather than ping-ponging the eye.
-   The halo is bright #25D366 even though the pill itself is the darker #128f42
-   — white type cannot sit on WhatsApp's own green, but the glow carries no
-   text, so the brand colour survives around the button rather than under it.
-   Halo only — #25D366 is WhatsApp's own green and it stays a glow around a
-   near-black pill, never a fill, which is the palette rule stated up top.
-   The spread stops at 16px rather than callPop's 18px: the pills sit a 12px
-   gap apart, and the wider ring pushed a visible green wash under the red one.
-   Both rules restate the button's resting drop shadow in every keyframe, since
-   an animated box-shadow replaces the Tailwind one outright; under
-   reduced-motion the animation drops and that Tailwind shadow takes back over. */
-@keyframes waPop {
-  0%   { box-shadow: 0 10px 30px rgba(37, 211, 102, 0.42), 0 0 0 0 rgba(37, 211, 102, 0.5); }
-  70%  { box-shadow: 0 10px 30px rgba(37, 211, 102, 0.42), 0 0 0 16px rgba(37, 211, 102, 0); }
-  100% { box-shadow: 0 10px 30px rgba(37, 211, 102, 0.42), 0 0 0 0 rgba(37, 211, 102, 0); }
+   The ring is a pseudo-element that only changes transform and opacity, so the
+   GPU moves it without repainting anything. Until 19 Dec 2026 it was an
+   animated box-shadow, which cannot be composited: every frame repainted the
+   button and re-blurred the glass behind it. Up to four ran at once on a car
+   page. A Lighthouse mobile trace of the GLS 600 page spent 9.2 s of 15 s
+   repainting, and Clarity measured taps there at 1.2 s INP. With the rings
+   off, repainting fell to 39 ms. Do not go back to animating box-shadow.
+
+   The halo is a filled copy of the button's shape, drawn behind it, so the
+   visible part is a solid band that grows out of the button's edge to the
+   old spread (18px for Call, 16px for WhatsApp) while it fades, as the
+   box-shadow ring did. Scale is per axis, because a uniform scale would push
+   a wide pill's halo much further out at the sides than at the top. The w-16
+   buttons in the mobile bar are circles, so they take their own, uniform
+   scale.
+
+   To sit behind the button and still in front of whatever is behind the pair,
+   the halo takes z-index -1 inside its parent, which :has() makes a stacking
+   context. Without :has() support the halo can fall behind a background
+   further up and simply not show; nothing else changes.
+
+   WhatsApp shares the 1.8s beat, unoffset, so the two pills breathe together
+   as one pair rather than ping-ponging the eye. Its halo is bright #25D366,
+   WhatsApp's own green, even though the pill is the darker #128f42: white type
+   cannot sit on #25D366, but the glow carries no text. It stays a glow, never
+   a fill, which is the palette rule stated up top. The WhatsApp spread stops
+   at 16px because the pills sit 12px apart, and a wider ring washed green
+   under the red one.
+
+   While animating, each button wears the resting drop shadow the old
+   keyframes held. Under reduced-motion the ring is not drawn and the button's
+   own Tailwind shadow applies. */
+@keyframes popRing {
+  0%        { transform: scale(1, 1); opacity: 1; }
+  70%, 100% { transform: scale(var(--pop-sx), var(--pop-sy)); opacity: 0; }
 }
+.call-pop,
 .wa-pop {
-  animation: waPop 1.8s ease-out infinite;
+  position: relative;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .wa-pop {
-    animation: none;
+.call-pop { --pop-ring: rgba(255, 21, 22, 0.5);  --pop-sx: 1.23; --pop-sy: 1.75; }
+.wa-pop   { --pop-ring: rgba(37, 211, 102, 0.5); --pop-sx: 1.21; --pop-sy: 1.67; }
+.call-pop.w-16 { --pop-sx: 1.56; --pop-sy: 1.56; }
+.wa-pop.w-16   { --pop-sx: 1.5;  --pop-sy: 1.5; }
+:has(> .call-pop, > .wa-pop) { isolation: isolate; }
+@media (prefers-reduced-motion: no-preference) {
+  .call-pop { box-shadow: 0 10px 30px rgba(255, 21, 22, 0.42); }
+  .wa-pop   { box-shadow: 0 10px 30px rgba(37, 211, 102, 0.42); }
+  .call-pop::after,
+  .wa-pop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--pop-ring);
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: popRing 1.8s ease-out infinite;
   }
 }
 
