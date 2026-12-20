@@ -56,12 +56,12 @@ export default function FleetCard({ car, onOpen }) {
         <div className="mb-3 leading-tight">
           {onSale && (
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-white/50 text-sm line-through">${car.wasPrice.toLocaleString()}</span>
+              <span className="text-white/50 text-sm line-through">${car.wasPrice.toLocaleString("en-US")}</span>
               <span className="bg-[#e00e10] text-white text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded">${offAmount} OFF</span>
             </div>
           )}
           <p className="text-[#ff1516] text-[22px] md:text-3xl leading-none font-semibold tracking-tight">
-            ${car.price.toLocaleString()}
+            ${car.price.toLocaleString("en-US")}
             <span className="text-white/50 text-xs md:text-sm font-normal ml-1">
               /day
             </span>

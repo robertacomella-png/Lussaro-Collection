@@ -131,12 +131,12 @@ export default function FleetModal({ car, setCar, activeImage, setActiveImage })
                     </p>
                     <div className="flex items-center gap-3 flex-wrap">
                       <p className="text-[#ff1516] text-3xl md:text-4xl font-semibold">
-                        ${car.price.toLocaleString()}
+                        ${car.price.toLocaleString("en-US")}
                         <span className="text-white/50 text-sm ml-1">/day</span>
                       </p>
                       {onSale && (
                         <>
-                          <span className="text-white/50 text-base line-through">${car.wasPrice.toLocaleString()}</span>
+                          <span className="text-white/50 text-base line-through">${car.wasPrice.toLocaleString("en-US")}</span>
                           <span className="bg-[#e00e10] text-white text-[10px] font-bold tracking-wide px-2 py-0.5 rounded">${offAmount} OFF</span>
                         </>
                       )}
