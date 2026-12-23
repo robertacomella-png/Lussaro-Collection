@@ -64,7 +64,7 @@ const usd = (n) => {
     maximumFractionDigits: 2,
   });
 };
-const nameOf = (c) => publicName(c);
+const nameOf = (c) => (c.slug === 'mercedes-amg-g63' ? 'Mercedes-Benz G63' : publicName(c));
 const perDayRate = (car, days) =>
   days >= car.discountTiers[0].days
     ? rateForDays(car.price, days, car.discountTiers).perDay
