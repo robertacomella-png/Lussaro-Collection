@@ -16,6 +16,27 @@
 
 export const posts = [
   {
+    slug: 'wedding-getaway-car-rental-miami',
+    title: 'Wedding Getaway Car Rental in Miami: Cars, Real Totals and Timing',
+    excerpt:
+      'Which car fits a Miami wedding send-off, what a one-day and a three-day weekend actually cost, and when a chauffeur is the better call.',
+    published: '2026-12-23',
+    updated: '2026-12-23',
+    hero: '/cars/rolls-royce-cullinan-rental-miami-coach-door-open.jpg',
+    cluster: 'Wedding',
+    readingMinutes: 6,
+    relatedCars: [
+      'rolls-royce-cullinan',
+      'mercedes-maybach-gls-600',
+      'mercedes-maybach-s580',
+      'porsche-911-turbo-s',
+      'ferrari-488-spider',
+      'huracan-evo-spyder',
+      'mercedes-amg-g63',
+      'mercedes-s580',
+    ],
+  },
+  {
     slug: 'road-trips-from-miami',
     title: 'Road Trips From Miami: Five Drives, Priced Out by the Mile',
     excerpt:

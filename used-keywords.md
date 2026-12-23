@@ -12,6 +12,7 @@ This is what stops the site competing with itself — the failure mode where two
 
 | Primary keyword | Used on | Date | Cluster |
 |---|---|---|---|
+| wedding getaway car rental | [/blog/wedding-getaway-car-rental-miami](../luxe-drive-flow/src/pages/blog/wedding-getaway-car-rental-miami.astro) | 2026-12-23 | Wedding |
 | road trips from miami | [/blog/road-trips-from-miami](../luxe-drive-flow/src/pages/blog/road-trips-from-miami.astro) | 2026-12-02 | Road trips |
 | mercedes s class rental | [/blog/mercedes-s-class-rental-miami](../luxe-drive-flow/src/pages/blog/mercedes-s-class-rental-miami.astro) | 2026-12-01 | S-Class |
 | how much to rent a rolls royce | [/blog/how-much-to-rent-a-rolls-royce-miami](../luxe-drive-flow/src/pages/blog/how-much-to-rent-a-rolls-royce-miami.astro) | 2026-11-30 | Rolls-Royce |
@@ -33,6 +34,21 @@ This is what stops the site competing with itself — the failure mode where two
 ---
 
 ## Detail
+
+### wedding getaway car rental
+**Post:** `/blog/wedding-getaway-car-rental-miami`
+**Date:** December 23, 2026
+
+**Secondaries used:**
+- exotic car rental for wedding *(320/mo, Keyword Planner, pulled 2026-12-23; commercial sibling stays on /wedding-car-rental-miami)*
+- wedding getaway car rental miami *(SERP-verified variant)*
+- how much to rent a wedding car *(10/mo, Keyword Planner, pulled 2026-12-23)*
+
+**Why this primary:** informational occasion query, 390/mo, Google Ads Keyword Planner (US, account 3703080042, historical metrics pulled 2026-12-23), ads competition MEDIUM (index 37). SE Ranking trial had ended, so KD is unverified. No page targeted "wedding getaway car rental". `/wedding-car-rental-miami` keeps "luxury car rental for wedding" and "wedding car rental miami". This post prices the send-off cars, the chauffeur hour, and the 1-day and 3-day totals, and links into the wedding page.
+
+**Do not reuse.** "wedding getaway car rental miami" stays with this post as a secondary. It is not a second primary.
+
+---
 
 ### road trips from miami
 **Post:** `/blog/road-trips-from-miami`
