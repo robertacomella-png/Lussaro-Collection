@@ -12,6 +12,7 @@ This is what stops the site competing with itself — the failure mode where two
 
 | Primary keyword | Used on | Date | Cluster |
 |---|---|---|---|
+| miami boat show parking | [/blog/miami-boat-show-parking](../luxe-drive-flow/src/pages/blog/miami-boat-show-parking.astro) | 2026-12-30 | Boat Show |
 | road trips from miami | [/blog/road-trips-from-miami](../luxe-drive-flow/src/pages/blog/road-trips-from-miami.astro) | 2026-12-02 | Road trips |
 | mercedes s class rental | [/blog/mercedes-s-class-rental-miami](../luxe-drive-flow/src/pages/blog/mercedes-s-class-rental-miami.astro) | 2026-12-01 | S-Class |
 | how much to rent a rolls royce | [/blog/how-much-to-rent-a-rolls-royce-miami](../luxe-drive-flow/src/pages/blog/how-much-to-rent-a-rolls-royce-miami.astro) | 2026-11-30 | Rolls-Royce |
@@ -33,6 +34,19 @@ This is what stops the site competing with itself — the failure mode where two
 ---
 
 ## Detail
+
+### miami boat show parking
+**Post:** `/blog/miami-boat-show-parking`
+**Date:** December 30, 2026
+
+**Secondaries used:**
+- miami boat show transportation *(Keyword Planner Feb peak 210, LOW, pulled 2026-12-30)*
+- miami boat show 2027 *(Keyword Planner avg 1,000/mo, LOW, pulled 2026-12-30)*
+- miami boat show water taxi *(Keyword Planner Feb peak 170, pulled 2026-12-30)*
+
+**Why this primary:** informational event-logistics query, avg 70/mo US and 880 in February, Google Ads Keyword Planner (US, account 3703080042, historical metrics pulled 2026-12-30), ads competition LOW (index 14). SE Ranking plan had ended, so organic KD is unverified. No live page targeted "miami boat show parking" or "miami boat show transportation". The South Beach page mentions the Boat Show only as a February demand week.
+
+**Do not reuse.** "miami boat show transportation" stays with this post as a secondary. It is not a second primary.
 
 ### road trips from miami
 **Post:** `/blog/road-trips-from-miami`
