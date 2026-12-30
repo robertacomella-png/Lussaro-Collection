@@ -16,6 +16,18 @@
 
 export const posts = [
   {
+    slug: 'miami-boat-show-parking',
+    title: 'Miami Boat Show Parking 2027: Where to Park, or Skip It',
+    excerpt:
+      'Where to park for the 2027 Miami International Boat Show, what last year used for shuttles and the water taxi, and when a chauffeur or a delivered car is the simpler plan.',
+    published: '2026-12-30',
+    updated: '2026-12-30',
+    hero: '/cars/mercedes-maybach-gls-600-rental-miami-rear-quarter.jpg',
+    cluster: 'Boat Show',
+    readingMinutes: 6,
+    relatedCars: ['mercedes-maybach-gls-600', 'mercedes-amg-g63', 'mercedes-s580'],
+  },
+  {
     slug: 'road-trips-from-miami',
     title: 'Road Trips From Miami: Five Drives, Priced Out by the Mile',
     excerpt:
